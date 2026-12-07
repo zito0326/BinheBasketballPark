@@ -1,0 +1,52 @@
+/* ===== components/score-panel —— 社区打分面板（S12）
+ * 隔离样式：只用 app.wxss 继承下来的 CSS 变量，不引用公共类。
+ */
+.sp-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 1000;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(11, 25, 54, .55);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.sp-box {
+  box-sizing: border-box; width: 100%; max-height: 86vh;
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-0);
+  overflow-y: auto;
+}
+
+.sp-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12rpx; }
+.sp-hd-left { display: flex; flex-direction: column; min-width: 0; }
+.sp-title { font-size: 32rpx; font-weight: 700; color: var(--navy-900); letter-spacing: .5rpx; }
+.sp-sub { margin-top: 4rpx; font-size: 22rpx; color: var(--n-500); }
+.sp-close {
+  flex-shrink: 0; width: 56rpx; height: 56rpx; line-height: 52rpx; text-align: center;
+  font-size: 38rpx; color: var(--n-500); border-radius: var(--radius-sm);
+  background: var(--n-100);
+}
+
+.sp-tip {
+  margin-top: 20rpx; padding: 16rpx 20rpx; border-radius: var(--radius-sm);
+  background: var(--brand-50); color: var(--brand-600); font-size: 24rpx; line-height: 1.5;
+}
+.sp-note { margin-top: 12rpx; font-size: 22rpx; color: var(--n-500); line-height: 1.5; }
+.sp-cd { margin-top: 8rpx; font-size: 22rpx; color: var(--warning); }
+.sp-block {
+  margin-top: 14rpx; padding: 14rpx 18rpx; border-radius: var(--radius-sm);
+  background: var(--warning-bg); color: var(--warning); font-size: 22rpx; line-height: 1.5;
+}
+
+.sp-rows { margin-top: 18rpx; }
+.sp-row { display: flex; align-items: center; gap: 12rpx; min-width: 0; padding: 6rpx 0; }
+.sp-label { width: 88rpx; flex-shrink: 0; font-size: 24rpx; color: var(--n-600); }
+.sp-slider { flex: 1 1 0; min-width: 0; margin: 0; }
+
+.sp-ft { display: flex; gap: 16rpx; margin-top: 26rpx; }
+.sp-btn {
+  flex: 1 1 0; min-width: 0; height: 84rpx; line-height: 84rpx; text-align: center;
+  font-size: 28rpx; font-weight: 600; border-radius: var(--radius-sm);
+}
+.sp-btn::after { border: none; }
+.sp-btn-ghost { color: var(--navy-600); background: var(--brand-50); border: 2rpx solid var(--brand-100); }
+.sp-btn-primary { color: var(--text-inverse); background: var(--brand-500); }
+.sp-foot { margin-top: 16rpx; font-size: 20rpx; color: var(--n-400); line-height: 1.5; text-align: center; }

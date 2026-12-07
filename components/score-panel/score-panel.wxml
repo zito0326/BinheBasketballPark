@@ -1,0 +1,46 @@
+<!-- components/score-panel —— 社区打分面板（S12） -->
+<view wx:if="{{visible}}" class="sp-mask" catchtap="noop">
+  <view class="sp-box" catchtap="noop">
+    <view class="sp-hd">
+      <view class="sp-hd-left">
+        <text class="sp-title">{{isSelf ? '球员自评' : '给球员打分'}}</text>
+        <text class="sp-sub">{{targetName || '未选择球员'}} · 当前综合 {{overall}}</text>
+      </view>
+      <view class="sp-close" bindtap="onClose">×</view>
+    </view>
+
+    <view class="sp-tip">
+      <text>起始值＝该球员当前六维分数，只改你要改的维度即可。</text>
+    </view>
+    <view wx:if="{{isSelf}}" class="sp-note">自评与社区均值的差超过 15 分，会进入管理员复核。</view>
+    <view wx:else class="sp-note">同一名球员 3 天内只能打一次分。</view>
+    <view wx:if="{{cooldownText}}" class="sp-cd">{{cooldownText}}</view>
+    <view wx:if="{{!canSubmit && blockTip}}" class="sp-block">{{blockTip}}</view>
+
+    <view class="sp-rows">
+      <view wx:for="{{dims}}" wx:key="key" class="sp-row">
+        <text class="sp-label">{{item.label}}</text>
+        <slider
+          class="sp-slider"
+          min="0" max="100" step="1"
+          value="{{values[item.key]}}"
+          data-dim="{{item.key}}"
+          activeColor="#1D428A"
+          backgroundColor="#E4E5E7"
+          block-size="20"
+          show-value
+          bindchanging="onSlide"
+          bindchange="onSlide"
+        />
+      </view>
+    </view>
+
+    <view class="sp-ft">
+      <button class="sp-btn sp-btn-ghost" bindtap="onReset">恢复当前分数</button>
+      <button class="sp-btn sp-btn-primary" loading="{{busy}}" bindtap="onSubmit">
+        {{busy ? '提交中' : (dirty ? '保存打分' : '未改动')}}
+      </button>
+    </view>
+    <view class="sp-foot">提交后由系统按社区权重滚动计算，球员本人不能直接改数值。</view>
+  </view>
+</view>

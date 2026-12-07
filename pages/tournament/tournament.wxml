@@ -1,0 +1,135 @@
+<view class="page">
+  <!-- 列表态 -->
+  <block wx:if="{{!cur}}">
+    <view class="view-hd">
+      <view>
+        <view class="view-title">锦标赛</view>
+        <view class="view-desc">单循环 / 单淘汰 / 小组+淘汰，自动从球员池蛇形选秀组队。</view>
+      </view>
+      <view class="view-actions"><button class="btn btn-primary btn-sm" bindtap="openCreate">＋ 新建锦标赛</button></view>
+    </view>
+
+    <view wx:if="{{list.length === 0}}" class="card compact empty">
+      <view class="empty-glyph">🏆</view>
+      <view class="empty-title">还没有锦标赛</view>
+      <view class="empty-desc">新建一个，自动选秀组队并生成赛程；至少需要 4 支队伍（即 16 名球员）。</view>
+      <view class="empty-actions"><button class="btn btn-primary btn-sm" bindtap="openCreate">新建锦标赛</button></view>
+    </view>
+
+    <view wx:for="{{list}}" wx:key="id" class="card compact tour-card">
+      <view class="row gap-3"><text class="fw-semibold">{{item.name}}</text><text class="badge">{{item.fmt}}</text></view>
+      <view class="t-sm muted mt-2">{{item.desc}} · {{item.status}} · {{item.champ}}</view>
+      <view class="row gap-3 mt-4">
+        <button class="btn btn-secondary btn-sm" data-id="{{item.id}}" bindtap="openTour">打开</button>
+        <button class="btn btn-ghost btn-sm" data-id="{{item.id}}" bindtap="delTour">删除</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- 详情态 -->
+  <block wx:if="{{cur}}">
+    <view class="row between">
+      <button class="btn btn-ghost btn-sm" bindtap="back">← 返回</button>
+      <button class="btn btn-ghost btn-sm" data-id="{{detail.id}}" bindtap="delTour">删除</button>
+    </view>
+    <view class="detail-head mt-4">
+      <view class="view-title">{{detail.name}}</view>
+      <view class="row gap-3 mt-2"><text class="badge">{{detail.fmt}}</text><text class="t-sm dim">{{detail.desc}}</text></view>
+      <view class="t-sm mt-2">{{detail.champ}}</view>
+    </view>
+    <view class="row gap-3 mt-4">
+      <button wx:if="{{isBO}}" class="btn btn-primary btn-sm" disabled="{{isDone}}" bindtap="simSeries">⚡ 模拟系列赛</button>
+      <button wx:else class="btn btn-primary btn-sm" disabled="{{isDone}}" bindtap="simAll">⚡ 模拟本轮全部</button>
+    </view>
+
+    <!-- BO 大比分牌 -->
+    <view wx:if="{{boBoard}}" class="card compact mt-4">
+      <view class="card-hd"><text class="card-title">系列赛大比分</text><text class="t-xs dim">BO{{boBoard.bestOf}} · 先胜 {{boBoard.needed}} 局</text></view>
+      <view class="bo-score">{{boBoard.home}} - {{boBoard.away}}</view>
+      <view class="t-sm dim">{{boBoard.nextText}}</view>
+      <view class="row wrap gap-2 mt-4">
+        <view wx:for="{{boBoard.games}}" wx:key="label" class="badge">{{item.label}} {{item.score}}</view>
+      </view>
+    </view>
+
+    <!-- 积分榜 -->
+    <view wx:for="{{standings}}" wx:key="title" class="card compact mt-4">
+      <view class="card-hd"><text class="card-title">{{item.title}}</text></view>
+      <view class="tbl">
+        <view class="tbl-row th">
+          <text class="tbl-cell">#</text><text class="tbl-cell name">队伍</text><text class="tbl-cell">胜</text>
+          <text class="tbl-cell">负</text><text class="tbl-cell">积分</text><text class="tbl-cell">得失</text><text class="tbl-cell">净胜</text>
+        </view>
+        <view wx:for="{{item.rows}}" wx:for-item="r" wx:key="rank" class="tbl-row">
+          <text class="tbl-cell">{{r.rank}}</text>
+          <text class="tbl-cell name" style="color:{{r.color}}">{{r.name}}</text>
+          <text class="tbl-cell">{{r.w}}</text><text class="tbl-cell">{{r.l}}</text>
+          <text class="tbl-cell">{{r.pts}}</text><text class="tbl-cell">{{r.pf}}/{{r.pa}}</text>
+          <text class="tbl-cell">{{r.diff}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 对阵图 -->
+    <view wx:for="{{brackets}}" wx:key="title" class="card compact mt-4">
+      <view class="card-hd"><text class="card-title">{{item.title}}</text></view>
+      <scroll-view scroll-x class="bracket-board">
+        <view class="bracket-track">
+          <view wx:for="{{item.rounds}}" wx:for-item="rd" wx:key="label" class="bracket-col">
+            <view class="bracket-col-hd">{{rd.label}}</view>
+            <view wx:for="{{rd.matches}}" wx:for-item="m" wx:key="id" class="bracket-match">
+              <text class="grow {{m.homeWin ? 'fw-semibold' : ''}}">{{m.homeName}}</text>
+              <text class="num">{{m.scoreText}}</text>
+              <text class="grow {{m.awayWin ? 'fw-semibold' : ''}}">{{m.awayName}}</text>
+              <view class="row gap-2">
+                <button wx:if="{{m.canSim}}" class="btn btn-secondary btn-sm" data-id="{{m.id}}" bindtap="simOne">模拟</button>
+                <button wx:if="{{m.canWatch}}" class="btn btn-ghost btn-sm" data-id="{{m.id}}" bindtap="watch">观看</button>
+                <text wx:if="{{m.blocked}}" class="t-xs dim">上游未决</text>
+                <text wx:if="{{m.bye}}" class="t-xs dim">轮空</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 赛程 -->
+    <view wx:for="{{schedule}}" wx:key="label" class="card compact mt-4">
+      <view class="card-hd"><text class="card-title">{{item.label}}</text></view>
+      <view wx:for="{{item.matches}}" wx:for-item="m" wx:key="id" class="match-row">
+        <text class="grow {{m.homeWin ? 'fw-semibold' : ''}}">{{m.homeName}}</text>
+        <text class="num">{{m.scoreText}}</text>
+        <text class="grow {{m.awayWin ? 'fw-semibold' : ''}}">{{m.awayName}}</text>
+        <view class="row gap-2">
+          <button wx:if="{{m.canSim}}" class="btn btn-secondary btn-sm" data-id="{{m.id}}" bindtap="simOne">模拟</button>
+          <button wx:if="{{m.canWatch}}" class="btn btn-ghost btn-sm" data-id="{{m.id}}" bindtap="watch">观看</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 荣誉 -->
+    <view wx:if="{{honors.length > 0}}" class="card compact mt-4">
+      <view class="card-hd"><text class="card-title">🏆 赛事荣誉</text></view>
+      <view wx:for="{{honors}}" wx:key="label" class="list-item"><text class="grow">{{item.label}}</text><text class="t-sm muted">{{item.value}}</text></view>
+    </view>
+  </block>
+
+  <!-- 创建弹窗 -->
+  <view wx:if="{{create.visible}}" class="modal-mask" catchtap="noop">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd"><text class="modal-title">新建锦标赛</text><view class="modal-close" bindtap="closeCreate">×</view></view>
+      <view class="field"><text class="field-label">名称</text><input class="input" maxlength="20" placeholder="如：周末杯" value="{{create.name}}" bindinput="onCreateName" /></view>
+      <view class="field"><text class="field-label">赛制</text><picker mode="selector" range="{{formats}}" value="{{create.fmtIndex}}" bindchange="onFmt"><view class="input">{{formats[create.fmtIndex]}}</view></picker></view>
+      <view wx:if="{{!create.isBO}}" class="field"><text class="field-label">队伍数</text><picker mode="selector" range="{{teamOptions}}" value="{{create.teamsIndex}}" bindchange="onTeams"><view class="input">{{teamOptions[create.teamsIndex]}}</view></picker></view>
+      <view wx:if="{{create.isBO}}" class="field"><text class="field-label">局数</text><picker mode="selector" range="{{bestOptions}}" value="{{create.bestOfIndex}}" bindchange="onBestOf"><view class="input">{{bestOptions[create.bestOfIndex]}}</view></picker></view>
+      <view class="field"><text class="field-label">目标分</text><picker mode="selector" range="{{targetPresets}}" value="{{create.tsIndex}}" bindchange="onTarget"><view class="input">{{targetPresets[create.tsIndex]}}</view></picker></view>
+      <view class="t-xs dim">将自动选取球员池中综合评分最高的 {{create.isBO ? 8 : 16}}+ 名球员，蛇形均分入队。</view>
+      <view class="modal-ft">
+        <button class="btn btn-secondary btn-sm" bindtap="closeCreate">取消</button>
+        <button class="btn btn-primary btn-sm" bindtap="createTour">创建</button>
+      </view>
+    </view>
+  </view>
+
+  <nav-bar active="tournament" />
+</view>

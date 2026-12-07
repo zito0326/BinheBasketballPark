@@ -1,0 +1,19 @@
+# 依赖与构建产物
+node_modules/
+miniprogram_npm/
+package-lock.json
+
+# WorkBuddy 应用卡与平台配置（含本机 appId，非小程序源码）
+*.genie
+*.privacy.json
+
+# 日志、临时文件、编辑器
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# 本地数据导出
+*.xlsx
+*.csv

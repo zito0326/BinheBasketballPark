@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "球员库",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/nav-bar",
+    "radar-chart": "/components/radar-chart/radar-chart",
+    "comment-wall": "/components/comment-wall/comment-wall",
+    "score-panel": "/components/score-panel/score-panel"
+  }
+}

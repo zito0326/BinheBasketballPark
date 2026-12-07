@@ -1,0 +1,65 @@
+<!-- 新手三件事：状态驱动，完成即收 -->
+<view wx:if="{{loaded && !hiddenAll}}" class="ob-card">
+  <view class="ob-hd" bindtap="toggle">
+    <view class="ob-hd-left">
+      <text class="ob-title">新手三件事</text>
+      <text class="ob-prog">{{doneCount}}/3 完成</text>
+    </view>
+    <text class="ob-toggle">{{collapsed ? '展开' : '收起'}}</text>
+  </view>
+  <view class="ob-track">
+    <view class="ob-track-fill" style="width:{{doneCount * 33.34}}%"></view>
+  </view>
+
+  <view wx:if="{{!collapsed}}" class="ob-body">
+    <view wx:for="{{steps}}" wx:key="key" class="ob-row {{item.done ? 'is-done' : ''}}">
+      <view class="ob-dot">{{item.done ? '✓' : item.no}}</view>
+      <view class="ob-grow">
+        <view class="ob-row-title">{{item.title}}</view>
+        <view class="ob-row-desc">{{item.desc}}</view>
+      </view>
+      <text wx:if="{{!item.done && item.action}}"
+            class="ob-act" data-key="{{item.key}}" catchtap="onStep">{{item.action}}</text>
+    </view>
+
+    <view wx:if="{{allDone}}" class="ob-finish">
+      <text class="ob-finish-txt">三步都完成了，接下来随便逛</text>
+      <text class="ob-link" catchtap="hideAll">隐藏这张卡</text>
+    </view>
+
+    <view class="ob-foot">
+      <text class="ob-link" catchtap="openGuide">看 4 步图解 ›</text>
+      <text class="ob-foot-note">随时可在首页「新手向导」重看</text>
+    </view>
+  </view>
+</view>
+
+<!-- 四步向导 -->
+<view wx:if="{{guideVisible}}" class="ob-mask" catchtap="noop">
+  <view class="ob-sheet" catchtap="noop">
+    <view class="ob-sheet-hd">
+      <text class="ob-sheet-title">新手向导</text>
+      <view class="ob-close" catchtap="guideClose">×</view>
+    </view>
+
+    <view class="ob-dots">
+      <view wx:for="{{guideDots}}" wx:key="*this" class="ob-dot-mark {{guideIdx === item ? 'on' : ''}}"></view>
+      <text class="ob-dots-text">第 {{guideIdx + 1}} / {{guideTotal}} 步</text>
+    </view>
+
+    <view class="ob-sheet-title2">{{guideCurrent.title}}</view>
+    <view class="ob-lines">
+      <view class="ob-line" wx:for="{{guideCurrent.lines}}" wx:key="*this">· {{item}}</view>
+    </view>
+
+    <view wx:if="{{guideCurrent.action}}" class="ob-sheet-cta">
+      <view class="ob-btn ob-btn-primary" catchtap="guideAction">{{guideCurrent.action.text}}</view>
+    </view>
+
+    <view class="ob-sheet-ft">
+      <text class="ob-btn ob-btn-ghost" catchtap="guideClose">跳过</text>
+      <text wx:if="{{guideIdx > 0}}" class="ob-btn ob-btn-ghost" catchtap="guidePrev">上一步</text>
+      <text class="ob-btn ob-btn-solid" catchtap="guideNext">{{guideIdx === guideTotal - 1 ? '完成' : '下一步'}}</text>
+    </view>
+  </view>
+</view>

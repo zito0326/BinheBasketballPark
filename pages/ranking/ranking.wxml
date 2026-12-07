@@ -1,0 +1,150 @@
+<view class="page">
+  <!-- 启动异常可见化（真机加固沿用首页） -->
+  <view wx:if="{{bootErrors.length}}" class="boot-error-box">
+    <view class="boot-error-title">启动异常</view>
+    <view wx:for="{{bootErrors}}" wx:key="*this" class="boot-error-line">{{index + 1}}. {{item}}</view>
+  </view>
+
+  <view class="view-hd">
+    <view>
+      <view class="view-title">球员排行榜</view>
+      <view class="view-desc">综合总榜 + 五维分榜 · {{cacheText || '正在读取在线资料库'}}</view>
+    </view>
+    <button class="btn btn-ghost btn-sm" bindtap="goMine">我的球员</button>
+  </view>
+
+  <!-- S15：把「能点什么」直接写在页面上，新用户不必猜 -->
+  <view class="rank-tip">
+    <text class="rank-tip-main">点任意球员看详情 · 点六维雷达图就能给他打分</text>
+    <text class="rank-tip-sub">同一名球员 3 天只能打一次；在自己详情页可自评</text>
+  </view>
+
+  <!-- 榜单维度切换（7 个维度，横向滚动避免换行挤压） -->
+  <view class="card compact">
+    <scroll-view class="seg-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view class="seg seg-inline">
+        <view wx:for="{{dims}}" wx:key="key"
+              class="seg-item {{dim === item.key ? 'active' : ''}}"
+              data-key="{{item.key}}" bindtap="onDim">{{item.label}}</view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{popEmpty}}" class="pop-empty">人气值来自社区评价与点赞，还没有互动数据时榜单为空——去球员详情留第一条评价吧。</view>
+  </view>
+
+  <!-- 榜单 -->
+  <view class="section">
+    <view class="card compact rank-list">
+      <view wx:if="{{rows.length === 0}}" class="empty">
+        <view class="empty-glyph">榜</view>
+        <view class="empty-title">还没有可排名的球员</view>
+        <view class="empty-desc">请到「我的」认领或自创球员，资料入库后即可排名。</view>
+      </view>
+      <view wx:for="{{rows}}" wx:key="id"
+            class="rank-row {{item.honor ? (item.honor.crown ? 'is-champ' : 'is-top') : ''}}"
+            data-id="{{item.id}}" bindtap="onRow">
+        <!-- S4：前 3 名冠冕、4–10 名星标，替代纯数字名次 -->
+        <view wx:if="{{item.honor}}" class="honor honor-{{item.honor.cls}}">
+          <view class="honor-peak"></view>
+          <text class="honor-no">{{item.honor.no}}</text>
+        </view>
+        <text wx:else class="rank-no">{{item.rank}}</text>
+        <view class="avatar sm" style="background:{{item.bg}}">
+          <image wx:if="{{item.avatar}}" class="avatar-img" src="{{item.avatar}}" mode="aspectFill"></image>
+          <text wx:else>{{item.initials}}</text>
+        </view>
+        <view class="grow rank-main">
+          <view class="row gap-2">
+            <text class="fw-semibold truncate">{{item.name}}</text>
+            <text wx:if="{{item.honor}}" class="honor-tag honor-tag-{{item.honor.cls}}">{{item.honor.label}}</text>
+            <text wx:if="{{item.lastGoat}}" class="honor-tag honor-tag-prev">上周 GOAT</text>
+            <text class="t-xs dim">{{item.numberText}}</text>
+          </view>
+          <view class="t-xs dim">{{item.pos}} · 综合 {{item.overall}}</view>
+          <view class="mini-bar-row">
+            <view wx:for="{{item.minis}}" wx:for-item="m" wx:key="*this" class="mini-bar-track">
+              <view class="mini-bar-fill" style="height:{{m}}%"></view>
+            </view>
+          </view>
+        </view>
+        <view class="rank-value">
+          <text class="v">{{item.value}}</text>
+          <text class="k">{{dim === 'popularity' ? '人气' : '维度'}}</text>
+        </view>
+        <text class="rank-trend trend-{{item.trend.cls}}">{{item.trend.text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 球员详情弹窗（复用雷达图组件，已做真机重绘加固） -->
+  <view wx:if="{{detail.visible}}" class="modal-mask" catchtap="noop">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd">
+        <view class="row gap-2 grow">
+          <text class="modal-title truncate">第 {{detail.rank}} 名 · {{detail.name}}</text>
+          <text wx:if="{{detail.honor}}" class="honor-tag honor-tag-{{detail.honor.cls}}">{{detail.honor.label}}</text>
+        </view>
+        <view class="modal-close" bindtap="closeDetail">×</view>
+      </view>
+
+      <!-- GOAT 专属特效：金色横幅 + 扫光 + 浮动粒子（仅第 1 名渲染） -->
+      <view wx:if="{{detail.champion}}" class="champ">
+        <view class="champ-banner">
+          <view class="champ-shine"></view>
+          <view class="champ-banner-inner">
+            <view class="champ-crown">
+              <view class="honor honor-gold"><view class="honor-peak"></view><text class="honor-no">1</text></view>
+            </view>
+            <view class="champ-text">
+              <text class="champ-title">榜首 · GOAT</text>
+              <text class="champ-sub">社区公认的当前最强</text>
+            </view>
+            <text class="champ-live">RANK #1</text>
+          </view>
+        </view>
+        <view class="champ-sparks">
+          <view class="spark s1"></view><view class="spark s2"></view><view class="spark s3"></view><view class="spark s4"></view>
+          <view class="spark s5"></view><view class="spark s6"></view><view class="spark s7"></view><view class="spark s8"></view>
+        </view>
+      </view>
+
+      <view class="row gap-4">
+        <view class="champ-av">
+          <view class="avatar lg" style="background:{{detail.bg}}">
+            <image wx:if="{{detail.avatar}}" class="avatar-img" src="{{detail.avatar}}" mode="aspectFill"></image>
+            <text wx:else>{{detail.initials}}</text>
+          </view>
+          <view wx:if="{{detail.champion}}" class="champ-ring"></view>
+        </view>
+        <view class="grow">
+          <view class="fw-semibold">{{detail.name}} {{detail.numberText}}</view>
+          <view class="t-sm muted">{{detail.pos}} · 综合 {{detail.overall}}</view>
+          <view wx:if="{{detail.rising}}" class="row gap-2 mt-2">
+            <text class="honor-tag honor-tag-rise">本周进步 {{detail.rising.text}}</text>
+          </view>
+          <view wx:if="{{detail.lastGoat}}" class="row gap-2 mt-2">
+            <text class="honor-tag honor-tag-prev">上周 GOAT</text>
+          </view>
+          <view wx:if="{{detail.note}}" class="t-sm muted mt-2">“{{detail.note}}”</view>
+        </view>
+      </view>
+      <view class="rank-radar">
+        <radar-chart bars="{{detail.bars}}"></radar-chart>
+      </view>
+      <view class="section-title mt-4">综合分变化 {{detail.changeText}}</view>
+      <trend-chart points="{{detail.chartPoints}}" height="{{160}}"></trend-chart>
+      <view class="t-xs dim">数值由基础分与近期社区打分滚动计算；首次打分后开始记录变化。</view>
+
+      <!-- 社区评价（S4）：热评 + 列表 + 快捷短语发表 -->
+      <view class="detail-sec">
+        <comment-wall player-key="{{detail.playerKey}}" is-admin="{{isAdmin}}"></comment-wall>
+      </view>
+
+      <view class="modal-ft">
+        <button class="btn btn-ghost btn-sm" bindtap="closeDetail">关闭</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="build-tag">{{buildTag}}</view>
+  <nav-bar active="ranking" />
+</view>

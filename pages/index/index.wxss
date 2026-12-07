@@ -1,0 +1,88 @@
+.home-hero { position: relative; overflow: hidden; padding: 36rpx 28rpx;
+  background: var(--grad-nba); color: #EAF2FA;
+  border-color: rgba(255,255,255,.14); box-shadow: none; }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .72; }
+.hero-bg-hero { background: var(--grad-nba); }
+.hero-bg-navy { background: var(--grad-nba); }
+.hero-bg-wood { background: repeating-linear-gradient(90deg,#8A5A2B 0,#9A6733 18rpx,#7E5227 36rpx); }
+.hero-bg-night { background: radial-gradient(circle at 30% 20%, #24406B 0%, #0B1936 62%, #060D1C 100%); }
+.hero-bg-none { background: var(--navy-900); }
+.hero-veil { position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(135deg, rgba(11,25,54,.72) 0%, rgba(29,66,138,.46) 62%, rgba(26,32,53,.36) 100%); }
+.hero-inner { position: relative; z-index: 2; }
+.hero-bg-btn { position: absolute; right: 20rpx; top: 20rpx; z-index: 3;
+  padding: 8rpx 22rpx; border-radius: 999rpx; background: rgba(255,255,255,.16);
+  border: 1rpx solid rgba(255,255,255,.28); color: #EAF2FA; font-size: 22rpx; }
+.home-title { font-size: 56rpx; font-weight: 700; letter-spacing: 1rpx; color: #fff; }
+.home-tagline { margin-top: 10rpx; font-size: 26rpx; color: #C3CEE0; line-height: 1.5; }
+.home-summary { margin-top: 20rpx; padding: 14rpx 18rpx; border-radius: var(--radius-sm);
+  border-left: 6rpx solid var(--accent-500); background: rgba(255,255,255,.12); color: #D8E3F5; font-size: 24rpx; }
+.target-picker { margin-top: 28rpx; padding: 20rpx; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,.94); color: var(--n-900); }
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 28rpx; }
+.home-hero .btn-ghost { color: #EAF2FA; border-color: rgba(255,255,255,.34); }
+/* 快速入口：2 列磁贴 + 第三张通栏；每张都能收缩，副标题不会把卡片撑出屏 */
+.home-cards { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 28rpx; }
+.home-card { flex: 1 1 calc(50% - 6rpx); min-width: 0; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 8rpx; padding: 20rpx; }
+.home-card.wide { flex: 1 1 100%; }
+.home-card .t-sm { line-height: 1.35; word-break: break-word; }
+.home-card-icon { display: flex; width: 52rpx; height: 52rpx; align-items: center; justify-content: center;
+  border-radius: 10rpx; background: var(--brand-50); color: var(--brand-600); font-size: 28rpx; font-weight: 700; }
+.home-card-title { font-size: 28rpx; font-weight: 700; }
+/* S15：未认领时给「我的」加一枚指路角标，避免新用户不知道先点哪 */
+.home-card-badge { position: absolute; top: 12rpx; right: 12rpx;
+  padding: 4rpx 10rpx; border-radius: 999rpx;
+  font-size: 18rpx; font-weight: 700; color: var(--surface-0); background: var(--accent-500); }
+.home-card { position: relative; }
+.guide-dots { display: flex; align-items: center; gap: 8rpx; font-size: 22rpx; color: var(--text-tertiary); }
+.guide-dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--n-200); }
+.guide-dot.active { width: 28rpx; border-radius: 999rpx; background: var(--accent-500); }
+.guide-title { margin-top: 12rpx; font-size: 34rpx; font-weight: 700; }
+.guide-list { margin-top: 20rpx; }
+.guide-line { padding: 10rpx 0; font-size: 27rpx; line-height: 1.65; color: var(--text-secondary); }
+/* 背景选择面板 */
+.bg-grid { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.bg-cell { width: 30%; display: flex; flex-direction: column; align-items: center; gap: 8rpx;
+  padding: 10rpx; border-radius: var(--radius-sm); border: 2rpx solid transparent; }
+.bg-cell.active { border-color: var(--brand-500); background: var(--brand-50); }
+.bg-thumb { position: relative; width: 100%; height: 96rpx; border-radius: 10rpx; overflow: hidden;
+  background: var(--navy-800); }
+.bg-thumb-img { width: 100%; height: 100%; }
+.bg-thumb-navy { background: var(--grad-nba); }
+.bg-thumb-wood { background: repeating-linear-gradient(90deg,#8A5A2B 0,#9A6733 10rpx,#7E5227 20rpx); }
+.bg-thumb-night { background: radial-gradient(circle at 30% 20%, #24406B, #0B1936 70%, #060D1C 100%); }
+.bg-thumb-none { background: var(--navy-900); }
+.bg-thumb-custom { background: var(--n-200); }
+.bg-label { font-size: 22rpx; color: var(--n-600); }
+
+/* 资料库门户 S1：我的球员摘要 */
+.mine-strip { display: flex; align-items: center; gap: 16rpx; margin-top: 20rpx; padding: 16rpx 18rpx;
+  border-radius: var(--radius-sm); background: rgba(255,255,255,.10); border: 2rpx solid rgba(255,255,255,.18);
+  border-left: 6rpx solid var(--accent-500); }
+.mine-strip-icon { display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx;
+  border-radius: 999rpx; background: rgba(255,255,255,.18); color: #fff; font-size: 32rpx; font-weight: 700; }
+.mine-strip .fw-semibold { color: #fff; font-size: 26rpx; }
+.mine-strip-sub { margin-top: 4rpx; font-size: 20rpx; color: rgba(234,242,250,.72); }
+.mine-strip-arrow { color: #FFFFFF; opacity: .7; font-size: 40rpx; line-height: 1; }
+/* S8c：已绑定态——金边 + 金底图标，和「未绑定」一眼可分 */
+.mine-strip.on { border-left-color: var(--gold); background: rgba(255,197,61,.14); }
+.mine-strip-icon.on { background: var(--gold); color: var(--navy-900); }
+
+/* 资料库门户 S1：Top10 榜单 */
+.rank-seg { margin-bottom: 12rpx; }
+.top-row { display: flex; align-items: center; gap: 14rpx; padding: 16rpx 0; border-bottom: 2rpx solid var(--n-100); }
+.top-row:last-of-type { border-bottom: none; }
+.top-no { width: 44rpx; flex-shrink: 0; text-align: center; font-size: 28rpx; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--n-400); }
+.top-no.top { color: var(--gold); }
+.top-value { min-width: 72rpx; flex-shrink: 0; text-align: right; font-size: 32rpx; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--brand-600); }
+.top-trend { width: 60rpx; flex-shrink: 0; text-align: right; font-size: 22rpx; color: var(--n-400); }
+.top-trend.up { color: var(--danger); font-weight: 700; }
+.top-trend.down { color: var(--success); font-weight: 700; }
+.top-trend.flat { color: var(--n-300); }
+.empty-inline { padding: 24rpx 0; font-size: 24rpx; color: var(--text-secondary); }
+
+/* 真机加固：构建版本标记（确认加载的是新包） */
+.build-tag { margin-top: 24rpx; text-align: center; font-size: 20rpx; color: var(--n-300); letter-spacing: 1rpx; }

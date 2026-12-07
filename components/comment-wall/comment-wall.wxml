@@ -1,0 +1,121 @@
+<!-- 社区评价墙（S5）：列表 / 弹幕双模式 + 认领者回复 + 管理员隐藏。
+     纯 view 实现，无 canvas、不查节点尺寸，弹窗内首次渲染即显示。 -->
+<view class="cm">
+  <view class="cm-hd">
+    <view class="cm-hd-left">
+      <view class="cm-title">社区评价</view>
+      <view class="cm-sub">{{total}} 条 · 人气 {{popText}}</view>
+    </view>
+    <view class="cm-hd-right">
+      <view wx:if="{{from === 'cache'}}" class="cm-badge">离线缓存</view>
+      <view class="cm-mode" bindtap="toggleMode">{{mode === 'list' ? '弹幕' : '列表'}}</view>
+    </view>
+  </view>
+
+  <!-- ===== 弹幕模式：固定轨道横滚，纯 CSS 动画 ===== -->
+  <view wx:if="{{mode === 'danmu'}}" class="cm-danmu">
+    <view wx:if="{{danmu.length === 0}}" class="cm-empty">还没有人评价，来当第一个</view>
+    <view wx:for="{{danmu}}" wx:key="id" class="cm-dm {{item.owner ? 'cm-dm-own' : ''}}"
+          style="top:{{item.top}}rpx; animation-duration:{{item.dur}}s; animation-delay:{{item.delay}}s;">
+      <text class="cm-dm-name">{{item.author}}：</text>
+      <text class="cm-dm-text">{{item.text}}</text>
+    </view>
+  </view>
+
+  <!-- ===== 列表模式 ===== -->
+  <block wx:else>
+    <!-- 热评：横向滚动，最多赞的先出场 -->
+    <scroll-view wx:if="{{hot.length > 0}}" class="cm-hot" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view wx:for="{{hot}}" wx:key="id" class="cm-hot-card">
+        <view class="cm-hot-top">
+          <text class="cm-hot-tag">热评</text>
+          <text class="cm-hot-like">♥ {{item.likes}}</text>
+        </view>
+        <text class="cm-hot-text">{{item.content}}</text>
+        <text class="cm-hot-by">— {{item.author}}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 未登录：只读 + 登录引导 -->
+    <view wx:if="{{!signedIn}}" class="cm-gate">
+      <text class="cm-gate-text">登录微信后可留下你的评价</text>
+      <view class="cm-gate-btn" bindtap="onSignIn">微信登录</view>
+    </view>
+
+    <!-- 已登录：快捷短语 + 输入框 -->
+    <view wx:else class="cm-form">
+      <scroll-view class="cm-quick" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view wx:for="{{quick}}" wx:key="*this" class="cm-chip" data-t="{{item}}" bindtap="useQuick">{{item}}</view>
+      </scroll-view>
+      <view class="cm-input-row">
+        <input class="cm-input" value="{{draft}}" maxlength="{{maxLen}}" placeholder="说两句，不超过 {{maxLen}} 字"
+               bindinput="onDraft" confirm-type="send" bindconfirm="submit" />
+        <view class="cm-send {{postBusy ? 'busy' : ''}}" bindtap="submit">{{postBusy ? '发送中' : '发布'}}</view>
+      </view>
+      <!-- S7：实名 / 匿名，默认实名；昵称可改 -->
+      <view class="cm-idrow">
+        <view class="cm-id {{anonymous ? '' : 'on'}}" bindtap="idReal">实名 · {{displayName}}</view>
+        <view class="cm-id {{anonymous ? 'on' : ''}}" bindtap="idAnon">匿名</view>
+        <text class="cm-id-edit" bindtap="editName">改昵称</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading && items.length === 0}}" class="cm-empty">正在加载评价…</view>
+    <view wx:elif="{{items.length === 0}}" class="cm-empty">还没有人评价，来当第一个</view>
+    <view wx:else class="cm-list">
+      <view wx:for="{{items}}" wx:key="id" class="cm-item">
+        <view class="cm-av" style="background:{{item.bg}}">{{item.initial}}</view>
+        <view class="cm-body">
+          <view class="cm-row">
+            <text class="cm-name">{{item.author}}</text>
+            <text wx:if="{{item.anon}}" class="cm-self cm-anon">匿</text>
+            <text wx:if="{{item.owner}}" class="cm-self cm-owner">本人</text>
+            <text wx:elif="{{item.mine}}" class="cm-self">我</text>
+            <text class="cm-time">{{item.timeText}}</text>
+            <text wx:if="{{item.edited}}" class="cm-edited">已编辑</text>
+          </view>
+          <text class="cm-text">{{item.content}}</text>
+
+          <!-- 认领者回复 / 修改删除自己的评价 / 管理员隐藏 -->
+          <view wx:if="{{canReply || isAdmin || item.canEdit || item.canDel}}" class="cm-ops">
+            <text wx:if="{{canReply}}" class="cm-op" data-id="{{item.id}}" data-name="{{item.author}}" bindtap="startReply">回复</text>
+            <text wx:if="{{item.canEdit}}" class="cm-op" data-id="{{item.id}}" bindtap="editOne">编辑</text>
+            <text wx:if="{{item.canDel}}" class="cm-op cm-op-danger" data-id="{{item.id}}" bindtap="delOne">{{opBusy === item.id ? '处理中' : '删除'}}</text>
+            <text wx:if="{{isAdmin}}" class="cm-op cm-op-danger" data-id="{{item.id}}" bindtap="hideOne">{{hideBusy === item.id ? '处理中' : '隐藏'}}</text>
+          </view>
+
+          <!-- 认领者回复输入框 -->
+          <view wx:if="{{replyTo === item.id}}" class="cm-reply-form">
+            <input class="cm-reply-input" value="{{replyDraft}}" maxlength="{{maxLen}}"
+                   placeholder="以球员身份回复 {{replyName}}" bindinput="onReplyDraft"
+                   confirm-type="send" bindconfirm="submitReply" />
+            <view class="cm-reply-send" bindtap="submitReply">{{replyBusy ? '发送中' : '回复'}}</view>
+            <view class="cm-reply-cancel" bindtap="cancelReply">取消</view>
+          </view>
+
+          <!-- 已发布的本人回复（一层嵌套） -->
+          <view wx:for="{{item.replies}}" wx:for-item="rp" wx:key="id" class="cm-reply">
+            <view class="cm-reply-hd">
+              <text class="cm-reply-name">{{rp.author}}</text>
+              <text class="cm-reply-tag">球员本人</text>
+              <text class="cm-reply-time">{{rp.timeText}}</text>
+              <text wx:if="{{rp.edited}}" class="cm-edited">已编辑</text>
+              <text wx:if="{{rp.canEdit}}" class="cm-op cm-op-inline cm-op-mini" data-id="{{rp.id}}" bindtap="editOne">改</text>
+              <text wx:if="{{rp.canDel}}" class="cm-op cm-op-danger cm-op-inline cm-op-mini" data-id="{{rp.id}}" bindtap="delOne">{{opBusy === rp.id ? '…' : '删'}}</text>
+              <text wx:if="{{isAdmin}}" class="cm-op cm-op-danger cm-op-inline" data-id="{{rp.id}}" bindtap="hideOne">隐藏</text>
+              <view class="cm-like cm-like-inline {{rp.liked ? 'on' : ''}}" data-id="{{rp.id}}" catchtap="likeOne">
+                <text class="cm-like-glyph">♥</text>
+                <text class="cm-like-num">{{rp.likes}}</text>
+              </view>
+            </view>
+            <text class="cm-reply-text">{{rp.content}}</text>
+          </view>
+        </view>
+        <view class="cm-like {{item.liked ? 'on' : ''}}" data-id="{{item.id}}" catchtap="likeOne">
+          <text class="cm-like-glyph">♥</text>
+          <text class="cm-like-num">{{item.likes}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

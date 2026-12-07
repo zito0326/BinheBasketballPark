@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "滨河篮球公园",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/nav-bar",
+    "onboarding": "/components/onboarding/onboarding"
+  }
+}

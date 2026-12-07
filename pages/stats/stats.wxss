@@ -1,0 +1,7 @@
+.tbl-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tbl.wide { min-width: 1500rpx; }
+.tbl-cell { flex: 0 0 110rpx; }
+.tbl-cell.name { flex: 0 0 180rpx; font-weight: 600; }
+.tbl-row.th .tbl-cell { font-size: 22rpx; color: var(--text-secondary); font-weight: 700; }
+/* 数值列右对齐更贴近 NBA 数据表阅读习惯 */
+.tbl-row .tbl-cell:first-child { text-align: left; }

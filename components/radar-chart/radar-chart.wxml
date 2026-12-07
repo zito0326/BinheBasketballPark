@@ -1,0 +1,3 @@
+<view class="radar-wrap" bindtap="onTap">
+  <canvas type="2d" id="radar" class="radar-canvas" bindtouchend="onTap"></canvas>
+</view>

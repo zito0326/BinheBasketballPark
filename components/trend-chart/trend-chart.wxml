@@ -1,0 +1,11 @@
+<view class="trend-chart" style="height:{{height}}rpx">
+  <view class="trend-guide"></view>
+  <view wx:for="{{segments}}" wx:key="i" class="trend-seg" style="{{item.style}}background:{{lineColor}}"></view>
+  <view wx:for="{{dots}}" wx:key="key" class="trend-dot" style="{{item.style}}"></view>
+  <view wx:if="{{empty}}" class="trend-empty">暂无历史数值，完成一次打分后即可看到变化曲线</view>
+  <view wx:else class="trend-meta">
+    <text>{{firstLabel}}</text>
+    <text class="dim">{{minText}} – {{maxText}}</text>
+    <text>{{lastLabel}}</text>
+  </view>
+</view>

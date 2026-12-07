@@ -1,0 +1,9 @@
+<view class="nav-bar">
+  <view wx:for="{{items}}" wx:key="key"
+        class="nav-item {{active === item.key ? 'active' : ''}}"
+        data-key="{{item.key}}" bindtap="onTap">
+    <view class="nav-mark"></view>
+    <text class="nav-icon">{{item.icon}}</text>
+    <text class="nav-label">{{item.label}}</text>
+  </view>
+</view>

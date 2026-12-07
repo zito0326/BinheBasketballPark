@@ -1,0 +1,131 @@
+.sb-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.sb-side { display: flex; align-items: center; gap: 10rpx; flex: 1; min-width: 0; }
+.sb-side.right { justify-content: flex-end; }
+.sb-name { font-size: 26rpx; max-width: 150rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sb-side .avatar { flex-shrink: 0; }
+.sb-score { font-size: 52rpx; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sb-mid { display: flex; flex-direction: column; align-items: center; gap: 4rpx; min-width: 160rpx; flex-shrink: 0; }
+.sb-target { font-size: 40rpx; font-weight: 700; color: var(--gold); }
+.sb-poss { display: flex; align-items: center; gap: 6rpx; margin-top: 4rpx; }
+.poss-mark { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--navy-300); }
+.poss-mark.home { background: var(--brand-400); }
+.clock-low { color: #FF6B6B; font-weight: 700; }
+.sb-progress { margin-top: 16rpx; }
+.progress { display: flex; height: 12rpx; border-radius: 999rpx; overflow: hidden; background: rgba(255,255,255,.15); }
+.progress-home { background: var(--brand-500); }
+.progress-away { background: var(--brand-400); }
+.ev-badges { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }
+.court-wrap { position: relative; margin-top: 20rpx; border-radius: var(--radius); overflow: hidden; background: var(--navy-900); }
+.court-canvas { display: block; width: 100%; height: 420rpx; }
+/* 降级球场：view 渲染，坐标按 15m × 14m 半场换算成百分比
+ * 视觉对齐 canvas 战术板风格：木地板 + 深蓝禁区 + 白色线条 */
+.court-css { position: absolute; inset: 0; overflow: hidden;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,247,232,.20) 0, rgba(255,247,232,.20) 14rpx,
+      rgba(150,100,55,.07) 14rpx, rgba(150,100,55,.07) 28rpx),
+    linear-gradient(180deg, #F3DAB4 0%, #E9C99E 55%, #DEB684 100%); }
+.cc-bound { position: absolute; left: 2.67%; top: 2.86%; width: 94.67%; height: 94.29%;
+  border: 3rpx solid #fff; box-shadow: 0 0 0 1rpx rgba(70,44,22,.25); }
+.cc-three { position: absolute; left: 50%; top: 11.25%; width: 88%; height: 48.2%;
+  transform: translateX(-50%); border: 3rpx solid #fff;
+  border-top: none; border-radius: 0 0 50% 50%; }
+.cc-corner-l, .cc-corner-r { position: absolute; top: 2.86%; height: 18.5%;
+  width: 3rpx; background: #fff; }
+.cc-corner-l { left: 6%; }
+.cc-corner-r { right: 6%; }
+.cc-key { position: absolute; left: 33.67%; top: 2.86%; width: 32.67%; height: 41.43%;
+  background: #0E2A47; border: 3rpx solid #fff; }
+.cc-tick-l, .cc-tick-r { position: absolute; width: 2.5%; height: 3rpx; background: #fff; }
+.cc-tick-l { left: 31%; top: 15%; }
+.cc-tick-r { right: 31%; top: 15%; }
+.cc-circle { position: absolute; left: 50%; top: 44.29%; width: 24%; height: 25.71%;
+  transform: translate(-50%,-50%); border: 3rpx solid #fff; border-radius: 50%; }
+.cc-restrict { position: absolute; left: 50%; top: 11.25%; width: 16.67%; height: 8.93%;
+  transform: translateX(-50%); border: 2rpx solid #fff; border-top: none;
+  border-radius: 0 0 50% 50%; }
+.cc-board { position: absolute; left: 50%; top: 8.57%; width: 12%; height: 0;
+  transform: translateX(-50%); border-top: 4rpx solid #fff; }
+.cc-hoop { position: absolute; left: 50%; top: 11.25%; width: 16rpx; height: 16rpx;
+  margin-left: -8rpx; margin-top: -8rpx; border-radius: 50%;
+  border: 3rpx solid #FF7A18; }
+.cc-p { position: absolute; width: 60rpx; margin-left: -30rpx; margin-top: -16rpx;
+  display: flex; flex-direction: column; align-items: center;
+  transition: left .28s linear, top .28s linear; }
+.cc-dot { width: 26rpx; height: 26rpx; border-radius: 50%;
+  border: 2rpx solid #12324F; background: #F8FBFF; }
+.cc-p.is-away .cc-dot { border-color: #fff; background: #12324F; }
+.cc-dot.has-ball, .cc-avatar.has-ball { box-shadow: 0 0 0 5rpx #FFC53D; }
+/* 头像精灵 + 得分飘字（Task 8，CSS 降级层） */
+.cc-avatar { width: 26rpx; height: 26rpx; border-radius: 50%;
+  border: 2rpx solid #12324F; background: #F8FBFF; }
+.cc-p.is-away .cc-avatar { border-color: #fff; background: #12324F; }
+@keyframes fxFloat {
+  from { opacity: 1; transform: translate(-50%,-50%); }
+  to { opacity: 0; transform: translate(-50%,-180%); }
+}
+.cc-fx { position: absolute; z-index: 4; font-size: 28rpx; font-weight: 700;
+  transform: translate(-50%,-50%); animation: fxFloat .9s ease-out forwards; pointer-events: none; }
+.cc-name { margin-top: 2rpx; font-size: 16rpx; line-height: 1.2; color: #12324F; white-space: nowrap;
+  text-shadow: 0 0 4rpx rgba(255,255,255,.95), 0 1rpx 2rpx rgba(255,255,255,.85); }
+.cc-p.is-away .cc-name { color: #fff;
+  text-shadow: 0 1rpx 3rpx rgba(0,0,0,.75); }
+.cc-ball { position: absolute; width: 14rpx; height: 14rpx; margin-left: -7rpx; margin-top: -7rpx;
+  border-radius: 50%; background: #FF7A18; border: 1rpx solid #7a3410;
+  transition: left .08s linear, top .08s linear; }
+/* 多轨道弹幕（Task 4） */
+.court-tickers { position: absolute; top: 12rpx; left: 20rpx; right: 20rpx; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; gap: 8rpx; pointer-events: none; }
+.court-ticker { max-width: 100%; padding: 8rpx 18rpx; border-radius: 999rpx;
+  background: rgba(11,27,43,.82); color: var(--gold); font-size: 24rpx; text-align: center; }
+.court-ticker.lvl-injury { color: #FF9C9C; }
+.court-ticker.lvl-event { color: #9AC6FF; }
+.court-ticker.lvl-big { color: var(--brand-300); font-weight: 600; }
+.court-ticker.lvl-score { color: var(--gold); font-weight: 600; }
+.court-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #D6E3EE; font-size: 26rpx; text-align: center; }
+@keyframes resultPop {
+  from { opacity: 0; transform: translate(-50%,-44%) scale(.92); }
+  to { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+}
+.result-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 6;
+  padding: 28rpx 44rpx; border-radius: var(--radius); background: rgba(11,27,43,.92); text-align: center;
+  animation: resultPop .34s cubic-bezier(.2,.9,.3,1.2) both; }
+.rc-title { font-size: 26rpx; color: #D6E3EE; }
+.rc-score { margin: 10rpx 0; font-size: 64rpx; font-weight: 700; color: #fff; }
+.rc-sub { font-size: 26rpx; color: var(--gold); }
+.live-stats { display: flex; flex-direction: column; gap: 12rpx; margin-top: 16rpx; }
+.live-col { padding: 16rpx; border-radius: var(--radius-sm); background: var(--navy-800); color: #fff; }
+.live-hd { margin-bottom: 8rpx; font-size: 26rpx; font-weight: 700; }
+.live-row { display: flex; flex-wrap: wrap; align-items: center; padding: 7rpx 0; font-size: 22rpx; color: #D6E3EE; }
+.live-row > text { flex: 1 1 0; min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.live-row > .lt-name { flex: 1.9; min-width: 0; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 与 H5 .court-side-panel 对齐：伤病角标内嵌姓名，怒气条占满一行 */
+.live-row.is-hurt > .lt-name { opacity: .45; }
+.sp-injury { color: #FF6B6B; margin-right: 6rpx; font-size: 20rpx; }
+.sp-rage { flex: 0 0 100%; display: block; height: 3px; margin-top: 3rpx;
+  background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+.sp-rage-fill { display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--accent-500)); border-radius: 2px; }
+/* 手感火热（tempo）功能色：夜间高亮，取自深蓝提亮档 */
+.sb-side.is-tempo .sb-name, .sb-side.is-tempo .sb-score { color: var(--tempo); }
+.live-th { color: var(--navy-300); font-size: 20rpx; border-bottom: 1rpx solid rgba(255,255,255,.12); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10rpx; min-width: 0; margin-top: 20rpx;
+  padding: 16rpx; border-radius: var(--radius-sm); background: var(--navy-800); }
+.ctl-group { display: flex; align-items: center; gap: 8rpx; }
+.controls .seg-item { padding: 8rpx 14rpx; font-size: 22rpx; }
+.commentary { margin-top: 20rpx; }
+.cm-log { height: 420rpx; }
+.cm-item.lvl-score { color: var(--gold); }
+.cm-item.lvl-big { color: var(--brand-300); }
+.cm-item.lvl-injury { color: #FF9C9C; }
+.cm-item.lvl-event { color: #9AC6FF; }
+.cm-item.lvl-matchPoint { color: var(--gold); font-weight: 700; }
+.match-result { margin-top: 20rpx; }
+.mr-title { font-size: 36rpx; font-weight: 700; }
+
+/* 资料库重心重构 S1：比赛定位声明 + 二级入口 */
+.match-notice { margin-bottom: 16rpx; padding: 18rpx 20rpx; border-left: 8rpx solid var(--accent-500);
+  border-radius: var(--radius-sm); background: var(--brand-50); }
+.match-notice-title { font-size: 28rpx; font-weight: 700; color: var(--brand-600); }
+.match-notice-desc { margin-top: 6rpx; font-size: 22rpx; color: var(--text-secondary); line-height: 1.5; }
+.match-shortcuts { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 20rpx; }

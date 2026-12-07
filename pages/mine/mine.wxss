@@ -1,0 +1,29 @@
+/* 我的页骨架（资料库重心重构 S1） */
+.mine-notice { border-color: var(--border); border-left: 6rpx solid var(--accent-500); background: var(--brand-50); }
+.mine-summary { display: flex; align-items: center; gap: 18rpx; margin-top: 28rpx; }
+.mine-summary-icon { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx;
+  flex-shrink: 0; border-radius: var(--radius-sm); background: var(--brand-50); color: var(--brand-600); font-size: 40rpx; font-weight: 700; }
+.mine-feature { display: flex; align-items: center; gap: 18rpx; padding: 18rpx 0; border-bottom: 2rpx solid var(--n-100); }
+.mine-feature:last-child { border-bottom: none; }
+.mine-feature-icon { display: flex; align-items: center; justify-content: center; width: 60rpx; height: 60rpx;
+  flex-shrink: 0; border-radius: 10rpx; background: var(--brand-50); color: var(--brand-600); font-size: 28rpx; font-weight: 700; }
+.build-tag { margin-top: 24rpx; text-align: center; font-size: 20rpx; color: var(--n-300); letter-spacing: 1rpx; }
+
+/* S2 在线资料库表单 */
+.mine-user { display: flex; align-items: center; gap: 16rpx; margin-bottom: 20rpx; }
+/* S8b：账号昵称是评价作者名的唯一来源，这里给一个直达入口 */
+.mine-nick-edit {
+  flex-shrink: 0; margin-left: 10rpx; font-size: 20rpx; font-weight: 400;
+  color: var(--brand-600); background: var(--brand-50);
+  border: 2rpx solid var(--brand-100); border-radius: 6rpx; padding: 0 8rpx;
+}
+.form-row { display: flex; align-items: center; gap: 16rpx; min-width: 0; padding: 14rpx 0; border-bottom: 2rpx solid var(--n-100); }
+.form-label { width: 120rpx; flex-shrink: 0; font-size: 26rpx; color: var(--n-600); }
+.form-input { flex: 1; min-height: 56rpx; line-height: 56rpx; font-size: 28rpx; color: var(--n-800); }
+.slider-row { display: flex; align-items: center; gap: 12rpx; min-width: 0; padding: 6rpx 0; }
+.slider-row .form-label { width: 100rpx; font-size: 24rpx; }
+.slider-row slider { flex: 1 1 0; min-width: 0; }
+.list-row { min-width: 0; padding: 16rpx 0; border-bottom: 2rpx solid var(--n-100); }
+.list-row:last-child { border-bottom: none; }
+.badge-warn { background: var(--warning-bg); color: var(--warning); }
+.mb-2 { margin-bottom: 16rpx; }

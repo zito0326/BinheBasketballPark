@@ -1,0 +1,190 @@
+<view class="page">
+  <view wx:if="{{bootErrors.length}}" class="boot-error-box">
+    <view class="boot-error-title">启动异常</view>
+    <view wx:for="{{bootErrors}}" wx:key="*this" class="boot-error-line">{{index + 1}}. {{item}}</view>
+  </view>
+
+  <view class="view-hd">
+    <view>
+      <view class="view-title">我的</view>
+      <view class="view-desc">球员身份 · 资料维护 · 社区打分 · 数值历史</view>
+    </view>
+  </view>
+
+  <!-- 未登录 -->
+  <view wx:if="{{authState === 'checking'}}" class="card compact">
+    <view class="t-sm muted">正在检查登录状态…</view>
+  </view>
+  <view wx:elif="{{authState === 'signed-out'}}" class="card mine-notice">
+    <view class="fw-semibold">登录后可认领球员、维护资料与打分</view>
+    <view class="t-sm muted mt-2">使用微信一键登录；首次登录者将成为管理员（仅当管理员表为空）。</view>
+    <button class="btn btn-primary mt-3" loading="{{busy}}" bindtap="onLogin">微信登录</button>
+  </view>
+
+  <!-- 已登录 -->
+  <view wx:else>
+    <view class="card compact mine-user">
+      <view class="mine-summary-icon">我</view>
+      <view class="grow">
+        <view class="fw-semibold">{{user.name}}<text class="mine-nick-edit" bindtap="editNick">改昵称</text></view>
+        <view class="t-xs dim">账号 {{user.uidShort}}</view>
+      </view>
+      <text wx:if="{{isAdmin}}" class="badge badge-warn">管理员</text>
+      <button class="btn btn-sm" bindtap="onLogout">退出</button>
+    </view>
+
+    <view class="card compact mine-summary">
+      <view class="mine-summary-icon">{{claim && claim.player ? '✓' : '?'}}</view>
+      <view class="grow">
+        <view class="fw-semibold">{{claimText}}</view>
+        <view class="t-sm muted">一个微信号认领或自创一名球员；解绑仅管理员可操作</view>
+      </view>
+    </view>
+
+    <!-- 未认领 / 已拒绝 / 已解绑：认领与自创 -->
+    <view wx:if="{{!claim || claim.status === 'rejected' || claim.status === 'unbound'}}" class="section">
+      <view class="section-hd"><text class="section-title">认领或自创球员</text></view>
+      <view class="card compact">
+        <view wx:for="{{players}}" wx:key="id" class="mine-feature" data-id="{{item.id}}" bindtap="claimPlayer">
+          <view class="mine-feature-icon">认</view>
+          <view class="grow">
+            <view class="fw-semibold">{{item.name}}</view>
+            <view class="t-xs dim">#{{item.number}} · {{item.pos}}</view>
+          </view>
+          <text class="badge">认领</text>
+        </view>
+        <view class="mine-feature" data-panel="create" bindtap="openPanel">
+          <view class="mine-feature-icon">创</view>
+          <view class="grow">
+            <view class="fw-semibold">自创球员</view>
+            <view class="t-xs dim">填写姓名与五维初始分，提交后等待确认</view>
+          </view>
+          <text class="badge">自创</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 功能清单 -->
+    <view class="section">
+      <view class="section-hd"><text class="section-title">我的资料库功能</text></view>
+      <view class="card compact">
+        <view wx:for="{{features}}" wx:key="key" class="mine-feature" data-key="{{item.key}}" bindtap="openPanel">
+          <view class="mine-feature-icon">{{item.icon}}</view>
+          <view class="grow">
+            <view class="fw-semibold">{{item.title}}</view>
+            <view class="t-xs dim">{{item.desc}}</view>
+          </view>
+          <text class="badge">进入</text>
+        </view>
+        <view wx:if="{{isAdmin}}" class="mine-feature" data-key="admin" bindtap="openPanel">
+          <view class="mine-feature-icon">管</view>
+          <view class="grow">
+            <view class="fw-semibold">管理员控制台</view>
+            <view class="t-xs dim">认领审批 / 自评复核 / 数值维护 / 审计</view>
+          </view>
+          <text class="badge badge-warn">管理员</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 功能面板 -->
+    <view wx:if="{{panel}}" class="section">
+      <view class="section-hd">
+        <text class="section-title">{{panelTitle}}</text>
+        <text class="t-sm" bindtap="closePanel">关闭</text>
+      </view>
+      <view class="card compact">
+
+        <!-- 自创 -->
+        <view wx:if="{{panel === 'create'}}">
+          <view class="form-row"><text class="form-label">姓名</text><input class="form-input" value="{{create.name}}" data-k="create.name" bindinput="onInput" placeholder="最多 8 个字" /></view>
+          <view class="form-row"><text class="form-label">球衣号</text><input class="form-input" type="number" value="{{create.number}}" data-k="create.number" bindinput="onInput" /></view>
+          <view class="form-row"><text class="form-label">惯用手</text><picker range="{{handOptions}}" range-key="label" bindchange="onHand"><view class="form-input">{{handOptions[create.handIndex].label}}</view></picker></view>
+          <view wx:for="{{dims}}" wx:key="key" class="slider-row">
+            <text class="form-label">{{item.label}}</text>
+            <slider min="0" max="100" value="{{create.scores[item.key]}}" data-dim="{{item.key}}" bindchanging="onScoreInput" bindchange="onScoreInput" show-value />
+          </view>
+          <button class="btn btn-primary mt-3" loading="{{busy}}" bindtap="submitCreate">提交自创</button>
+        </view>
+
+        <!-- 认领确认 -->
+        <view wx:elif="{{panel === 'claim'}}">
+          <view class="fw-semibold">确认认领「{{claimName}}」？</view>
+          <view class="t-sm muted mt-2">提交后进入待管理员确认；一个微信号同一时间只能绑定一名球员。</view>
+          <view wx:if="{{isAdmin}}" class="t-xs dim mt-2">当前账号是管理员，提交后将直接绑定并写入审计。</view>
+          <button class="btn btn-primary mt-3" loading="{{busy}}" data-id="{{claimPlayerKey}}" bindtap="submitClaimExisting">提交认领</button>
+        </view>
+
+        <!-- L2 资料 -->
+        <view wx:elif="{{panel === 'profile'}}">
+          <view class="t-xs dim mb-2">今日已修改 {{profile.used}} / {{profile.limit}} 次</view>
+          <view class="form-row"><text class="form-label">姓名</text><input class="form-input" value="{{profile.name}}" data-k="profile.name" bindinput="onInput" /></view>
+          <view class="form-row"><text class="form-label">位置</text><input class="form-input" value="{{profile.position}}" data-k="profile.position" bindinput="onInput" placeholder="如：控卫 / 中锋" /></view>
+          <view class="form-row"><text class="form-label">简介</text><input class="form-input" value="{{profile.bio}}" data-k="profile.bio" bindinput="onInput" placeholder="一句话介绍" /></view>
+          <button class="btn btn-sm mb-2" bindtap="chooseAvatar">选择头像</button>
+          <button class="btn btn-primary mt-2" loading="{{busy}}" bindtap="submitProfile">保存资料</button>
+        </view>
+
+        <!-- 打分 -->
+        <view wx:elif="{{panel === 'score'}}">
+          <view wx:if="{{!isSelf}}" class="form-row">
+            <text class="form-label">对象</text>
+            <picker range="{{players}}" range-key="name" bindchange="onPickPlayer">
+              <view class="form-input">{{players[playerIndex].name || '请选择'}}</view>
+            </picker>
+          </view>
+          <view wx:else class="t-sm muted mb-2">自评差异超过 15 分将进入管理员复核，且影响封顶 ±10。</view>
+          <view class="t-xs dim mb-2">{{cooldownText}}</view>
+          <view class="t-xs dim mb-2">滑块起始值＝这名球员的当前分数，只调你要改的维度。</view>
+          <view wx:for="{{dims}}" wx:key="key" class="slider-row">
+            <text class="form-label">{{item.label}}</text>
+            <slider min="0" max="100" value="{{scores[item.key]}}" data-dim="{{item.key}}" bindchanging="onScoreInput" bindchange="onScoreInput" show-value />
+          </view>
+          <button class="btn btn-primary mt-3" loading="{{busy}}" bindtap="submitScore">提交打分</button>
+        </view>
+
+        <!-- 打分记录 -->
+        <view wx:elif="{{panel === 'scores'}}">
+          <view wx:if="{{!scoreRows.length}}" class="t-sm muted">还没有打分记录。</view>
+          <view wx:for="{{scoreRows}}" wx:key="id" class="list-row">
+            <view class="fw-semibold">{{item.target}} · {{item.tag}}</view>
+            <view class="t-xs dim">{{item.values}}</view>
+            <view class="t-xs dim">{{item.at}}</view>
+          </view>
+        </view>
+
+        <!-- 数值历史 -->
+        <view wx:elif="{{panel === 'history'}}">
+          <view class="section-title">综合分变化 {{historyChangeText}}</view>
+          <trend-chart points="{{historyPoints}}" height="{{180}}"></trend-chart>
+          <view wx:if="{{!historyRows.length}}" class="t-sm muted">暂无历史记录。</view>
+          <view wx:for="{{historyRows}}" wx:key="at" class="list-row">
+            <view class="fw-semibold">{{item.at}} · 综合 {{item.overall}}</view>
+            <view class="t-xs dim">投 {{item.values.shooting}} / 突 {{item.values.driving}} / 防 {{item.values.defense}} / 板 {{item.values.rebounding}} / 耐 {{item.values.stamina}}</view>
+          </view>
+        </view>
+
+      </view>
+    </view>
+
+    <!-- 本地入口 -->
+    <view class="section">
+      <view class="section-hd"><text class="section-title">快速入口</text></view>
+      <view class="home-cards">
+        <view class="card card-action home-card" bindtap="goPlayers">
+          <text class="home-card-icon">人</text>
+          <text class="home-card-title">球员库</text>
+          <text class="t-sm muted">在线资料库</text>
+        </view>
+        <view class="card card-action home-card" bindtap="goRanking">
+          <text class="home-card-icon">榜</text>
+          <text class="home-card-title">排行榜</text>
+          <text class="t-sm muted">综合 + 五维</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="build-tag">{{buildTag}}</view>
+  <nav-bar active="mine" />
+</view>

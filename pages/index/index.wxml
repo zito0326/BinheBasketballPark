@@ -1,0 +1,155 @@
+<view class="page">
+  <!-- 真机加固：启动异常可见化，替代白屏 -->
+  <view wx:if="{{bootErrors.length}}" class="boot-error-box">
+    <view class="boot-error-title">启动异常（点右上角可复制链接排查）</view>
+    <view wx:for="{{bootErrors}}" wx:key="*this" class="boot-error-line">{{index + 1}}. {{item}}</view>
+  </view>
+
+  <!-- 首页 Hero：资料库门户（开局功能已弱化） -->
+  <view class="home-hero card">
+    <image wx:if="{{bgImage}}" class="hero-bg" src="{{bgImage}}" mode="aspectFill" binderror="onBgError"></image>
+    <view wx:if="{{!bgImage}}" class="hero-bg hero-bg-{{bgTheme}}"></view>
+    <view class="hero-veil"></view>
+    <view class="hero-bg-btn" catchtap="openBgPicker">背景</view>
+    <view class="hero-inner">
+      <view class="home-title">滨河篮球公园</view>
+      <view class="home-tagline">球员资料库 · 全员统一数值 · 社区打分滚动更新</view>
+      <view class="home-summary">{{summary}}</view>
+
+      <!-- 我的球员摘要（S8c：按真实 claim 状态渲染，绑定后显示球员名） -->
+      <view class="mine-strip {{mineBound ? 'on' : ''}}" bindtap="goMine">
+        <view class="mine-strip-icon {{mineBound ? 'on' : ''}}">{{mineIcon}}</view>
+        <view class="grow">
+          <view class="fw-semibold">我的球员 · {{mineHint}}</view>
+          <view class="mine-strip-sub">{{mineSub}}</view>
+        </view>
+        <text class="mine-strip-arrow">›</text>
+      </view>
+
+      <view class="home-hero-actions">
+        <button class="btn btn-primary btn-lg" bindtap="onHeroPrimary">{{heroPrimary}}</button>
+        <button class="btn btn-secondary btn-lg" bindtap="goMine">我的球员</button>
+        <button class="btn btn-ghost" bindtap="openGuide">新手向导</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新手三件事（S15：真实状态驱动，完成即收起；入口常驻可重看向导） -->
+  <onboarding id="onboard" refresh-key="{{onboardKey}}" />
+
+  <!-- 排行榜 Top10（S2 云端统一数据 / S3 缓存与趋势） -->
+  <view class="section">
+    <view class="section-hd">
+      <text class="section-title">排行榜 Top 10</text>
+      <button class="btn btn-ghost btn-sm" bindtap="goRanking">完整排名 ›</button>
+    </view>
+    <view class="card compact">
+      <scroll-view class="seg-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="seg seg-inline rank-seg">
+          <view wx:for="{{rankDims}}" wx:key="key"
+                class="seg-item {{rankDim === item.key ? 'active' : ''}}"
+                data-key="{{item.key}}" bindtap="onRankDim">{{item.label}}</view>
+        </view>
+      </scroll-view>
+      <view wx:if="{{topRows.length === 0}}" class="empty-inline">球员库还是空的，去球员库导入或新增球友吧。</view>
+      <view wx:for="{{topRows}}" wx:key="id"
+            class="top-row {{item.honor ? (item.honor.crown ? 'is-champ' : 'is-top') : ''}}"
+            data-id="{{item.id}}" bindtap="goRanking">
+        <view wx:if="{{item.honor}}" class="honor honor-{{item.honor.cls}}">
+          <view class="honor-peak"></view>
+          <text class="honor-no">{{item.honor.no}}</text>
+        </view>
+        <text wx:else class="top-no">{{item.rank}}</text>
+        <view class="avatar sm" style="background:{{item.bg}}">
+          <image wx:if="{{item.avatar}}" class="avatar-img" src="{{item.avatar}}" mode="aspectFill"></image>
+          <text wx:else>{{item.initials}}</text>
+        </view>
+        <view class="grow">
+          <view class="row gap-2">
+            <text class="fw-semibold truncate">{{item.name}}</text>
+            <text wx:if="{{item.honor}}" class="honor-tag honor-tag-{{item.honor.cls}}">{{item.honor.label}}</text>
+            <text wx:if="{{item.lastGoat}}" class="honor-tag honor-tag-prev">上周 GOAT</text>
+          </view>
+          <view class="t-xs dim">{{item.pos}} · 综合 {{item.overall}}</view>
+        </view>
+        <text class="top-value">{{item.value}}</text>
+        <text class="top-trend trend-{{item.trend.cls}}">{{item.trend.text}}</text>
+      </view>
+      <view class="t-xs dim mt-4">{{cacheText || '正在读取在线资料库'}} · 箭头为较上次名次变化</view>
+    </view>
+  </view>
+
+  <!-- 快速入口 -->
+  <view class="section">
+    <view class="section-hd"><text class="section-title">快速入口</text></view>
+    <view class="home-cards">
+      <view class="card card-action home-card" bindtap="goMine">
+        <text wx:if="{{!mineBound}}" class="home-card-badge">先做这个</text>
+        <text class="home-card-icon">我</text>
+        <text class="home-card-title">我的</text>
+        <text class="t-sm muted">登录 · 认领 · 打分</text>
+      </view>
+      <view class="card card-action home-card" data-route="players" bindtap="onCard">
+        <text class="home-card-icon">人</text>
+        <text class="home-card-title">球员库</text>
+        <text class="t-sm muted">资料库与排名</text>
+      </view>
+      <view class="card card-action home-card wide" data-route="match" bindtap="onCard">
+        <text class="home-card-icon">赛</text>
+        <text class="home-card-title">个人模拟</text>
+        <text class="t-sm muted">仅本机 · 不影响资料库</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近比赛（个人模拟记录，只存本机） -->
+  <view wx:if="{{recent.length > 0}}" class="section">
+    <view class="section-hd">
+      <text class="section-title">我的模拟战绩（仅本机）</text>
+      <button class="btn btn-ghost btn-sm" data-route="stats" bindtap="onCard">技术统计</button>
+    </view>
+    <view class="card compact">
+      <view class="list-item" wx:for="{{recent}}" wx:key="id" data-id="{{item.id}}" bindtap="onRecent">
+        <view class="grow">
+          <view class="row gap-3">
+            <text class="{{item.winnerHome ? 'fw-semibold' : ''}}">{{item.homeName}} {{item.homeScore}}</text>
+            <text class="dim">:</text>
+            <text class="{{!item.winnerHome ? 'fw-semibold' : ''}}">{{item.awayScore}} {{item.awayName}}</text>
+          </view>
+          <view class="t-xs dim">{{item.date}} · 目标 {{item.targetScore}} 分</view>
+        </view>
+        <text class="badge">战报 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 背景选择 -->
+  <view wx:if="{{bgPicker.visible}}" class="modal-mask" catchtap="closeBgPicker">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd">
+        <text class="modal-title">首页背景</text>
+        <view class="modal-close" bindtap="closeBgPicker">×</view>
+      </view>
+      <view class="bg-grid">
+        <view wx:for="{{bgOptions}}" wx:key="value"
+              class="bg-cell {{bgCurrent === item.value ? 'active' : ''}}"
+              data-value="{{item.value}}" bindtap="pickBg">
+          <view class="bg-thumb bg-thumb-{{item.value}}">
+            <image wx:if="{{item.value === 'hero'}}" class="bg-thumb-img" src="{{heroBg}}" mode="aspectFill" binderror="onBgError"></image>
+            <image wx:elif="{{item.value === 'custom' && bgCustomSrc}}" class="bg-thumb-img" src="{{bgCustomSrc}}" mode="aspectFill"></image>
+          </view>
+          <text class="bg-label">{{item.label}}</text>
+        </view>
+      </view>
+      <view class="t-xs dim mt-4">选「相册」可从手机相册挑一张图，替换首页背景。</view>
+      <view class="modal-ft">
+        <button class="btn btn-ghost btn-sm" bindtap="closeBgPicker">关闭</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 构建版本标记：真机能看到此行即说明加载的是最新代码包 -->
+  <view class="build-tag">{{buildTag}}</view>
+
+  <nav-bar active="home" />
+</view>

@@ -1,0 +1,162 @@
+<view class="page page-tight">
+  <!-- 个人模拟定位：与其余页面共用统一抬头（标题 + 说明 + 分隔线） -->
+  <view class="view-hd">
+    <view class="grow">
+      <view class="view-title">个人模拟</view>
+      <view class="view-desc">比赛结果仅保存在本机，不改变球员数值与排名；资料库由社区打分统一维护。</view>
+    </view>
+    <view class="view-actions"><text class="badge badge-brand">不影响资料库</text></view>
+  </view>
+  <view class="match-shortcuts">
+    <button class="btn btn-secondary btn-sm" bindtap="goLineup">阵容编排</button>
+    <button class="btn btn-secondary btn-sm" bindtap="viewStats">技术统计</button>
+    <button class="btn btn-secondary btn-sm" bindtap="goTournament">锦标赛</button>
+    <button class="btn btn-ghost btn-sm" bindtap="goRanking">看排名</button>
+  </view>
+
+  <!-- 未安排对阵空态 -->
+  <view wx:if="{{noSetup}}" class="card compact empty">
+    <view class="empty-glyph">阵</view>
+    <view class="empty-title">还没有安排对阵</view>
+    <view class="empty-desc">{{noSetupDesc}}</view>
+    <view class="empty-actions"><button class="btn btn-primary" bindtap="goLineup">去排阵容</button></view>
+  </view>
+
+  <block wx:if="{{ready}}">
+    <!-- 比分条 -->
+    <view class="scorebar">
+      <view class="sb-row">
+        <view class="sb-side {{tempoHome ? 'is-tempo' : ''}}">
+          <text class="sb-name">{{homeName}}</text>
+          <text class="sb-score">{{homeScore}}</text>
+          <text wx:if="{{mpHome}}" class="badge badge-gold">赛点</text>
+        </view>
+        <view class="sb-mid">
+          <text class="t-xs dim">目标分</text>
+          <text class="sb-target">{{targetScore}}</text>
+          <view class="sb-poss"><text class="poss-mark {{possHome ? 'home' : ''}}"></text><text class="t-xs">{{possText}}</text></view>
+          <text wx:if="{{seriesLabel}}" class="t-xs dim">{{seriesLabel}}</text>
+          <text wx:if="{{quarter}}" class="t-xs dim">{{quarter}}</text>
+          <text wx:if="{{shotClock}}" class="t-xs {{shotClockLow ? 'clock-low' : 'dim'}}">{{shotClock}}s</text>
+        </view>
+        <view class="sb-side right {{tempoAway ? 'is-tempo' : ''}}">
+          <text wx:if="{{mpAway}}" class="badge badge-gold">赛点</text>
+          <text class="sb-score">{{awayScore}}</text>
+          <text class="sb-name">{{awayName}}</text>
+        </view>
+      </view>
+      <view class="sb-progress">
+        <view class="progress"><view class="progress-home" style="width:{{barHome}}%"></view><view class="progress-away" style="width:{{barAway}}%"></view></view>
+      </view>
+      <view wx:if="{{badges.length > 0}}" class="ev-badges">
+        <view wx:for="{{badges}}" wx:key="name" class="badge">{{item.icon}} {{item.name}} · {{item.count}}</view>
+      </view>
+    </view>
+
+    <!-- 球场 -->
+    <view class="court-wrap">
+      <view wx:if="{{tickers.length > 0}}" class="court-tickers">
+        <view wx:for="{{tickers}}" wx:key="id" class="court-ticker anim-ticker-in {{item.cls}}">{{item.text}}</view>
+      </view>
+      <canvas type="2d" id="court" class="court-canvas"></canvas>
+      <!-- 降级球场：canvas 节点不可用时用 view 渲染，保证任何环境都能看到场上局面 -->
+      <view wx:if="{{courtCss}}" class="court-css">
+        <view class="cc-bound"></view>
+        <view class="cc-three"></view>
+        <view class="cc-corner-l"></view>
+        <view class="cc-corner-r"></view>
+        <view class="cc-key"></view>
+        <view class="cc-tick-l"></view>
+        <view class="cc-tick-r"></view>
+        <view class="cc-circle"></view>
+        <view class="cc-restrict"></view>
+        <view class="cc-board"></view>
+        <view class="cc-hoop"></view>
+        <view wx:for="{{courtPlayers}}" wx:key="key" class="cc-p is-{{item.side}}"
+              style="left:{{item.left}}%;top:{{item.top}}%">
+          <image wx:if="{{item.avatar}}" class="cc-avatar {{item.hasBall ? 'has-ball' : ''}}"
+                 src="{{item.avatar}}" mode="aspectFill" />
+          <view wx:else class="cc-dot {{item.hasBall ? 'has-ball' : ''}}" style="background:{{item.color}}"></view>
+          <view wx:if="{{!item.hideName}}" class="cc-name">{{item.name}}</view>
+        </view>
+        <view wx:for="{{courtFx}}" wx:key="id" class="cc-fx"
+              style="left:{{item.left}}%;top:{{item.top}}%;color:{{item.color}}">{{item.text}}</view>
+        <view wx:if="{{courtBall}}" class="cc-ball" style="left:{{courtBall.left}}%;top:{{courtBall.top}}%"></view>
+      </view>
+      <view wx:if="{{courtFallback}}" class="court-fallback">{{courtFallback}}</view>
+      <view wx:if="{{resultCard}}" class="result-card">
+        <view class="rc-title">比赛结束</view>
+        <view class="rc-score">{{result.score}}</view>
+        <view class="rc-sub">{{result.title}}</view>
+      </view>
+    </view>
+
+    <!-- 实时统计（逐球员） -->
+    <view class="live-stats">
+      <view class="live-col">
+        <view class="live-hd" style="color:{{homeColor}}">{{homeName}}</view>
+        <view class="live-row live-th"><text class="lt-name">球员</text><text>分</text><text>板</text><text>助</text><text>断</text><text>帽</text><text>犯</text></view>
+        <view wx:for="{{liveHome}}" wx:key="pid" class="live-row {{item.hurt ? 'is-hurt' : ''}}">
+          <text class="lt-name"><text wx:if="{{item.hurt}}" class="sp-injury">⚕</text>{{item.name}}</text>
+          <text>{{item.pts}}</text><text>{{item.reb}}</text><text>{{item.ast}}</text>
+          <text>{{item.stl}}</text><text>{{item.blk}}</text><text>{{item.pf}}</text>
+          <view class="sp-rage"><view class="sp-rage-fill" style="width:{{item.ragePct}}%"></view></view>
+        </view>
+      </view>
+      <view class="live-col">
+        <view class="live-hd" style="color:{{awayColor}}">{{awayName}}</view>
+        <view class="live-row live-th"><text class="lt-name">球员</text><text>分</text><text>板</text><text>助</text><text>断</text><text>帽</text><text>犯</text></view>
+        <view wx:for="{{liveAway}}" wx:key="pid" class="live-row {{item.hurt ? 'is-hurt' : ''}}">
+          <text class="lt-name"><text wx:if="{{item.hurt}}" class="sp-injury">⚕</text>{{item.name}}</text>
+          <text>{{item.pts}}</text><text>{{item.reb}}</text><text>{{item.ast}}</text>
+          <text>{{item.stl}}</text><text>{{item.blk}}</text><text>{{item.pf}}</text>
+          <view class="sp-rage"><view class="sp-rage-fill" style="width:{{item.ragePct}}%"></view></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 控制条 -->
+    <view class="controls">
+      <button class="btn btn-play {{finished ? '' : 'anim-breathe'}}" disabled="{{finished}}" bindtap="togglePlay">{{playing ? '⏸ 暂停' : '▶ 播放'}}</button>
+      <view class="ctl-group">
+        <text class="t-xs dim">显示</text>
+        <view class="seg">
+          <view wx:for="{{displays}}" wx:key="value" class="seg-item {{displayIndex === index ? 'active' : ''}}"
+                data-i="{{index}}" bindtap="onDisplay">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="ctl-group">
+        <text class="t-xs dim">速度</text>
+        <view class="seg">
+          <view wx:for="{{speedLabels}}" wx:key="*this" class="seg-item {{speedIndex === index ? 'active' : ''}}"
+                data-i="{{index}}" bindtap="onSpeed">{{item}}</view>
+        </view>
+      </view>
+      <button class="btn btn-secondary btn-sm" disabled="{{finished}}" bindtap="stepPossession">跳过本回合</button>
+      <button class="btn btn-secondary btn-sm" disabled="{{finished}}" bindtap="jumpToEnd">一键到结束</button>
+      <text class="t-xs dim">{{progress}}</text>
+      <button class="btn btn-secondary btn-sm" bindtap="exitMatch">退出比赛</button>
+    </view>
+
+    <!-- 文字直播 -->
+    <view class="commentary">
+      <view class="card-hd"><text class="card-title">文字直播</text><text class="t-xs dim">{{log.length}} 条</text></view>
+      <scroll-view scroll-y class="cm-log" scroll-into-view="{{logAnchor}}">
+        <view wx:for="{{log}}" wx:key="k" id="cm-{{index}}" class="cm-item {{item.cls}}">{{item.text}}</view>
+      </scroll-view>
+    </view>
+
+    <!-- 赛后结果 -->
+    <view wx:if="{{finished}}" class="card compact match-result anim-fade-up">
+      <view class="mr-title">{{result.title}}</view>
+      <view class="t-sm muted">{{result.sub}} · 终场 {{result.score}}</view>
+      <view class="row gap-3 mt-4">
+        <button class="btn btn-primary" bindtap="rematch">🔥 不服，再来一场</button>
+        <button class="btn btn-secondary" bindtap="viewStats">查看技术统计</button>
+      </view>
+    </view>
+
+  </block>
+
+  <nav-bar active="match" />
+</view>

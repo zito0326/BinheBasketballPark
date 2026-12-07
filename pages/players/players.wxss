@@ -1,0 +1,98 @@
+.players-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx; min-width: 0; }
+.tag-seg { flex: 1 1 100%; min-width: 0; overflow: hidden; }
+.sort-picker { margin-left: auto; max-width: 100%; }
+.multi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12rpx;
+  margin-top: 20rpx; padding: 16rpx 20rpx; border-radius: var(--radius-sm);
+  background: var(--warning-bg); color: var(--warning); font-size: 26rpx; }
+.players-grid { display: block; margin-top: 24rpx; }
+.player-card { display: block; width: 100%; box-sizing: border-box; margin-bottom: 16rpx; }
+.player-card.is-selected { border-color: var(--brand-500); background: var(--brand-50); }
+.pc-hd { display: flex; align-items: center; gap: 16rpx; min-width: 0; }
+.pc-name { flex: 1 1 0; min-width: 0; font-size: 30rpx; font-weight: 700; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; }
+.pc-check { display: flex; width: 44rpx; height: 44rpx; align-items: center; justify-content: center;
+  border: 2rpx solid var(--border-strong); border-radius: 10rpx; color: #fff; font-size: 26rpx; }
+.pc-check.on { background: var(--brand-700); border-color: var(--brand-700); }
+/* 数值展示：两列迷你指标（标签 + 数值 + 细条），彻底避免长条溢出屏幕 */
+.pc-attrs { display: flex; flex-wrap: wrap; gap: 12rpx 20rpx; margin-top: 16rpx; }
+.pa-cell { flex: 1 1 calc(50% - 10rpx); min-width: 0; box-sizing: border-box; }
+.pa-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6rpx; }
+.pa-label { font-size: 22rpx; color: var(--text-secondary); }
+.pa-val { font-size: 26rpx; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.pa-val.lv-elite { color: var(--accent-600); }
+.pa-val.lv-high { color: var(--brand-600); }
+.pa-val.lv-mid { color: var(--brand-400); }
+.pa-val.lv-low { color: var(--n-400); }
+.pa-track { height: 10rpx; margin-top: 6rpx; border-radius: 999rpx; background: var(--n-100); overflow: hidden; }
+.pa-fill { display: block; height: 100%; border-radius: 999rpx; background: var(--brand-500); }
+.pa-fill.lv-elite { background: var(--accent-500); }
+.pa-fill.lv-high { background: var(--brand-500); }
+.pa-fill.lv-mid { background: var(--brand-400); }
+.pa-fill.lv-low { background: var(--n-400); }
+
+/* 卡片操作：普通用户只有「认领」，管理员才多出编辑/复制/删除 */
+.pc-actions { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 16rpx; }
+.pc-btn { flex: 1 1 0; min-width: 0; }
+
+/* 管理工具（仅管理员可见，默认收起） */
+.admin-tools { margin-bottom: 20rpx; padding: 16rpx 20rpx; border-radius: var(--radius-sm);
+  background: var(--n-50); border: 2rpx dashed var(--border-strong);
+  border-left: 6rpx solid var(--accent-500); }
+.at-hd { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.at-body { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }
+.at-btn { flex: 1 1 calc(50% - 4rpx); min-width: 0; }
+.pc-note { margin-top: 12rpx; font-size: 24rpx; color: var(--text-tertiary); line-height: 1.5; }
+.pc-actions { margin-top: 16rpx; }
+.detail-sec { margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid var(--n-100); }
+/* S12 社区打分入口 */
+.score-acts { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx; }
+.score-act { flex: 1 1 0; min-width: 0; }
+/* S13 六维图点击打分 */
+.detail-sec-title-act { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.sec-act { flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: var(--brand-600);
+  background: var(--brand-50); border-radius: var(--radius-sm); padding: 4rpx 14rpx; }
+.radar-hit { border-radius: var(--radius-sm); }
+.radar-hit:active { opacity: .88; }
+.radar-hint { margin-top: 4rpx; text-align: center; font-size: 22rpx; color: var(--brand-600); }
+.detail-sec-title { margin-bottom: 12rpx; font-size: 28rpx; font-weight: 600; }
+.attr20-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; min-width: 0;
+  padding: 8rpx 0; border-bottom: 2rpx solid var(--n-100); font-size: 24rpx; }
+.attr20-name { flex: 1 1 0; min-width: 0; color: var(--text-secondary); overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; }
+.attr20-range { width: 150rpx; flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.attr20-mid { width: 100rpx; flex-shrink: 0; text-align: right; font-size: 22rpx; font-variant-numeric: tabular-nums; }
+.career-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.career-cell { width: calc(50% - 6rpx); box-sizing: border-box; padding: 12rpx;
+  border-radius: var(--radius-sm); background: var(--n-50); font-size: 24rpx;
+  font-variant-numeric: tabular-nums; }
+/* 生涯 KPI 磁贴：三列小砖，突出数值 */
+.career-kpi { margin-bottom: 12rpx; }
+.career-kpi .career-cell { width: calc(33.333% - 8rpx); text-align: center; padding: 14rpx 8rpx;
+  background: var(--brand-50); color: var(--brand-600); font-weight: 700; }
+/* 细分能力滑杆列表 */
+.slider-list { margin-top: 8rpx; }
+.slider-row { display: flex; align-items: center; gap: 12rpx; margin: 8rpx 0; min-width: 0; }
+.slider-label { width: 110rpx; flex-shrink: 0; font-size: 26rpx; color: var(--text-secondary); }
+.slider-row slider { flex: 1 1 0; min-width: 0; }
+.preview-row { margin-top: 8rpx; padding: 14rpx; border-radius: var(--radius-sm); background: var(--brand-50); }
+.avatar-canvas { position: fixed; left: -9999rpx; top: 0; width: 96px; height: 96px; }
+/* 导入预览（Task 2） */
+.import-problems { padding: 16rpx; border-radius: var(--radius-sm); background: var(--danger-bg); }
+.import-problem { display: flex; align-items: flex-start; gap: 12rpx; padding: 8rpx 0; line-height: 1.5; }
+.import-problem .badge { flex-shrink: 0; }
+.import-preview-row { display: flex; align-items: center; justify-content: space-between;
+  padding: 12rpx 0; border-bottom: 2rpx solid var(--n-100); font-size: 26rpx; }
+/* 头像裁剪（Task 5） */
+.crop-area { position: relative; width: 100%; max-width: 480rpx; height: 480rpx; margin: 0 auto;
+  overflow: hidden; border-radius: var(--radius-sm); background: var(--navy-900); }
+.crop-view { width: 100%; height: 100%; }
+.crop-img { width: 100%; height: 100%; }
+.crop-frame { position: absolute; left: 50%; top: 50%; width: 288rpx; height: 288rpx;
+  transform: translate(-50%,-50%); border: 3rpx solid var(--gold); border-radius: 50%;
+  box-shadow: 0 0 0 9999rpx rgba(11,27,43,.45); pointer-events: none; }
+/* 细分能力编辑（Task 7） */
+.attr20-editor { padding: 16rpx; border-radius: var(--radius-sm); background: var(--n-50); }
+.attr20-edit-row { padding: 12rpx 0; border-bottom: 2rpx solid var(--n-100); }
+.attr20-edit-label { font-size: 26rpx; font-weight: 600; }
+.attr20-edit-sliders { margin-top: 4rpx; }
+.attr20-edit-sliders .t-xs { width: 60rpx; flex-shrink: 0; }

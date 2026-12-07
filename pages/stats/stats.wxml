@@ -1,0 +1,94 @@
+<view class="page">
+  <view class="view-hd">
+    <view>
+      <view class="view-title">技术统计</view>
+      <view class="view-desc">所有进球 1 分；远投仅区分出手区域，不区分分值。无罚球统计。</view>
+    </view>
+    <view class="view-actions"><button class="btn btn-ghost btn-sm" bindtap="clearHistory">清空历史比赛</button></view>
+  </view>
+
+  <view wx:if="{{!hasGames}}" class="card compact empty">
+    <view class="empty-glyph">数</view>
+    <view class="empty-title">还没有比赛数据</view>
+    <view class="empty-desc">去打一场，这里就会出现球员 / 球队两级数据与生涯累计。</view>
+    <view class="empty-actions"><button class="btn btn-primary btn-sm" bindtap="goLineup">去排阵容</button></view>
+  </view>
+
+  <block wx:if="{{hasGames}}">
+    <picker mode="selector" range="{{gameLabels}}" value="{{gameIndex}}" bindchange="onGame">
+      <view class="input">{{gameLabels[gameIndex]}}</view>
+    </picker>
+    <view class="t-sm dim mt-4">{{meta}}</view>
+
+    <view class="tabs">
+      <view wx:for="{{tabs}}" wx:key="value" class="tab {{tab === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}" bindtap="onTab">{{item.label}}</view>
+    </view>
+
+    <view wx:if="{{tab === 'players'}}" class="card compact">
+      <scroll-view scroll-x class="tbl-scroll">
+        <view class="tbl wide">
+          <view class="tbl-row th">
+            <text class="tbl-cell name">球员</text><text class="tbl-cell">队</text><text class="tbl-cell">分</text>
+            <text class="tbl-cell">命中</text><text class="tbl-cell">罚球</text><text class="tbl-cell">远投</text>
+            <text class="tbl-cell">篮板</text><text class="tbl-cell">助攻</text><text class="tbl-cell">抢断</text>
+            <text class="tbl-cell">盖帽</text><text class="tbl-cell">失误</text><text class="tbl-cell">犯规</text>
+          </view>
+          <view wx:for="{{playerRows}}" wx:key="name" class="tbl-row">
+            <text class="tbl-cell name">{{item.name}}</text>
+            <text class="tbl-cell" style="color:{{item.color}}">{{item.team}}</text>
+            <text class="tbl-cell num">{{item.pts}}</text>
+            <text class="tbl-cell">{{item.fg}}</text>
+            <text class="tbl-cell">{{item.ft}}</text>
+            <text class="tbl-cell">{{item.pm}}</text>
+            <text class="tbl-cell">{{item.reb}}</text>
+            <text class="tbl-cell">{{item.ast}}</text>
+            <text class="tbl-cell">{{item.stl}}</text>
+            <text class="tbl-cell">{{item.blk}}</text>
+            <text class="tbl-cell">{{item.tov}}</text>
+            <text class="tbl-cell">{{item.pf}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="t-xs dim mt-4">{{footPlayers}}</view>
+    </view>
+
+    <view wx:elif="{{tab === 'teams'}}" class="card compact">
+      <view class="tbl">
+        <view class="tbl-row th">
+          <text class="tbl-cell name">指标</text><text class="tbl-cell">{{homeName}}</text><text class="tbl-cell">{{awayName}}</text>
+        </view>
+        <view wx:for="{{teamRows}}" wx:key="label" class="tbl-row">
+          <text class="tbl-cell name">{{item.label}}</text>
+          <text class="tbl-cell num">{{item.home}}</text>
+          <text class="tbl-cell num">{{item.away}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="card compact">
+      <scroll-view scroll-x class="tbl-scroll">
+        <view class="tbl wide">
+          <view class="tbl-row th">
+            <text class="tbl-cell name">球员</text><text class="tbl-cell">场次</text><text class="tbl-cell">胜</text>
+            <text class="tbl-cell">分</text><text class="tbl-cell">命中</text><text class="tbl-cell">远投</text>
+            <text class="tbl-cell">篮板</text><text class="tbl-cell">助攻</text><text class="tbl-cell">抢断</text>
+            <text class="tbl-cell">盖帽</text><text class="tbl-cell">失误</text><text class="tbl-cell">犯规</text>
+          </view>
+          <view wx:for="{{careerRows}}" wx:key="name" class="tbl-row">
+            <text class="tbl-cell name">{{item.name}}</text>
+            <text class="tbl-cell">{{item.games}}</text><text class="tbl-cell">{{item.wins}}</text>
+            <text class="tbl-cell num">{{item.pts}}</text>
+            <text class="tbl-cell">{{item.fg}}</text><text class="tbl-cell">{{item.pm}}</text>
+            <text class="tbl-cell">{{item.reb}}</text><text class="tbl-cell">{{item.ast}}</text>
+            <text class="tbl-cell">{{item.stl}}</text><text class="tbl-cell">{{item.blk}}</text>
+            <text class="tbl-cell">{{item.tov}}</text><text class="tbl-cell">{{item.pf}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="t-xs dim mt-4">{{footCareer}}</view>
+    </view>
+  </block>
+
+  <nav-bar active="stats" />
+</view>

@@ -1,0 +1,19 @@
+/* 数值变化折线图：纯 view 拼线，避免真机 canvas 布局竞态 */
+.trend-chart { position: relative; width: 100%; margin: 8rpx 0 4rpx; }
+.trend-guide { position: absolute; left: 4%; right: 4%; top: 50%; border-top: 2rpx dashed var(--n-100); }
+.trend-seg { position: absolute; height: 4rpx; border-radius: 4rpx; transform-origin: 0 50%; opacity: .9; }
+.trend-dot {
+  position: absolute; width: 14rpx; height: 14rpx; margin-left: -7rpx; margin-top: -7rpx;
+  border-radius: 50%; background: var(--gold, #FFC53D);
+  border: 2rpx solid var(--n-0, #fff); box-shadow: 0 2rpx 8rpx rgba(0,0,0,.12);
+}
+.trend-empty {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  text-align: center; font-size: 22rpx; color: var(--n-400, #9AA5B1);
+}
+.trend-meta {
+  position: absolute; left: 2%; right: 2%; bottom: -4rpx;
+  display: flex; justify-content: space-between;
+  font-size: 20rpx; color: var(--n-400, #9AA5B1);
+}
+.trend-meta .dim { color: var(--n-300, #C4CCD6); }

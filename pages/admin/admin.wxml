@@ -1,0 +1,116 @@
+<view class="page">
+  <view wx:if="{{bootErrors.length}}" class="boot-error-box">
+    <view class="boot-error-title">启动异常</view>
+    <view wx:for="{{bootErrors}}" wx:key="*this" class="boot-error-line">{{index + 1}}. {{item}}</view>
+  </view>
+
+  <view class="view-hd">
+    <view>
+      <view class="view-title">管理员控制台</view>
+      <view class="view-desc">认领审批 · 自评复核 · 数值维护 · 评论审核 · 操作审计</view>
+    </view>
+  </view>
+
+  <view wx:if="{{checking}}" class="card compact"><view class="t-sm muted">正在校验管理员权限…</view></view>
+  <view wx:elif="{{!authorized}}" class="card mine-notice">
+    <view class="fw-semibold">无管理员权限</view>
+    <view class="t-sm muted mt-2">仅管理员账号可进入。首个登录者在管理员表为空时自动成为管理员。</view>
+    <button class="btn btn-sm mt-3" bindtap="goMine">返回我的</button>
+  </view>
+  <view wx:else>
+    <view class="tabs">
+      <view class="tab {{tab === 'claims' ? 'tab-active' : ''}}" data-tab="claims" bindtap="onTab">认领审批</view>
+      <view class="tab {{tab === 'reviews' ? 'tab-active' : ''}}" data-tab="reviews" bindtap="onTab">自评复核</view>
+      <view class="tab {{tab === 'attrs' ? 'tab-active' : ''}}" data-tab="attrs" bindtap="onTab">数值维护</view>
+      <view class="tab {{tab === 'comments' ? 'tab-active' : ''}}" data-tab="comments" bindtap="onTab">评论审核</view>
+      <view class="tab {{tab === 'audit' ? 'tab-active' : ''}}" data-tab="audit" bindtap="onTab">审计</view>
+    </view>
+
+    <view wx:if="{{tab === 'claims'}}" class="card compact">
+      <view wx:if="{{!claims.length}}" class="t-sm muted">暂无认领申请。</view>
+      <view wx:for="{{claims}}" wx:key="id" class="admin-row">
+        <view class="fw-semibold">{{item.playerKey}} · {{item.status}}</view>
+        <view class="t-xs dim">{{item.displayName}} · {{item.at}}</view>
+        <view class="row-actions">
+          <button wx:if="{{item.status === 'pending'}}" class="btn btn-sm" data-id="{{item.id}}" data-action="approve" bindtap="doClaim">通过</button>
+          <button wx:if="{{item.status === 'pending'}}" class="btn btn-sm" data-id="{{item.id}}" data-action="reject" bindtap="doClaim">拒绝</button>
+          <button wx:if="{{item.status === 'bound'}}" class="btn btn-sm btn-danger" data-id="{{item.id}}" data-action="unbind" bindtap="doClaim">解绑</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{tab === 'reviews'}}" class="card compact">
+      <view wx:if="{{!reviews.length}}" class="t-sm muted">暂无待复核自评。</view>
+      <view wx:for="{{reviews}}" wx:key="id" class="admin-row">
+        <view class="fw-semibold">{{item.target}} · {{item.scorer}}</view>
+        <view class="t-xs dim">{{item.values}}</view>
+        <view class="t-xs dim">{{item.at}}</view>
+        <view class="row-actions">
+          <button class="btn btn-sm" data-id="{{item.id}}" data-approve="true" bindtap="doReview">通过</button>
+          <button class="btn btn-sm btn-danger" data-id="{{item.id}}" data-approve="false" bindtap="doReview">驳回</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{tab === 'attrs'}}" class="card compact">
+      <view class="form-row">
+        <text class="form-label">球员</text>
+        <picker range="{{players}}" range-key="name" bindchange="onPickPlayer">
+          <view class="form-input">{{players[playerIndex].name || '请选择'}}</view>
+        </picker>
+      </view>
+      <view wx:for="{{dims}}" wx:key="key" class="slider-row">
+        <text class="form-label">{{item.label}}</text>
+        <slider min="0" max="100" value="{{attrs[item.key]}}" data-dim="{{item.key}}" bindchanging="onAttrInput" bindchange="onAttrInput" show-value />
+      </view>
+      <view class="slider-row">
+        <text class="form-label">耐力真源</text>
+        <slider min="0" max="100" value="{{stamina}}" bindchanging="onStamina" bindchange="onStamina" show-value />
+      </view>
+      <view class="t-xs dim">管理员修改会保留 attr20 真源并写入审计日志。</view>
+      <button class="btn btn-primary mt-3" loading="{{busy}}" bindtap="saveAttrs">保存数值</button>
+    </view>
+
+    <!-- S6 评论审核：可见/已隐藏双视图，隐藏不删数据，可一键恢复 -->
+    <view wx:elif="{{tab === 'comments'}}" class="card compact">
+      <view class="seg ac-seg">
+        <view class="seg-item {{commentMode === 'hidden' ? 'active' : ''}}" data-mode="hidden" bindtap="onCommentMode">已隐藏 {{commentCounts.hidden}}</view>
+        <view class="seg-item {{commentMode === 'visible' ? 'active' : ''}}" data-mode="visible" bindtap="onCommentMode">可见 {{commentCounts.visible}}</view>
+      </view>
+      <view class="t-xs dim ac-tip">隐藏只改状态、不删数据，可随时恢复；被隐藏的评价在球员详情与榜单里对所有人不可见。</view>
+
+      <view wx:if="{{commentError}}" class="ac-error">{{commentError}}</view>
+      <view wx:if="{{commentLoading}}" class="t-sm muted">正在读取评价…</view>
+      <view wx:elif="{{!comments.length && !commentError}}" class="t-sm muted">
+        {{commentMode === 'hidden' ? '没有被隐藏的评价。' : '暂无可见评价。'}}
+      </view>
+
+      <view wx:for="{{comments}}" wx:key="id" class="admin-row">
+        <view class="ac-hd">
+          <text class="ac-key">{{item.playerName}}</text>
+          <text wx:if="{{item.owner}}" class="ac-tag ac-tag-owner">球员本人回复</text>
+          <text wx:elif="{{item.anon}}" class="ac-tag ac-tag-anon">匿名</text>
+          <text wx:else class="ac-tag">评价</text>
+          <text class="ac-time">{{item.stamp}}</text>
+        </view>
+        <view class="ac-text">{{item.content}}</view>
+        <view class="ac-meta">{{item.author}} · ♥ {{item.likes}}<text wx:if="{{item.replyTo}}"> · 回复 #{{item.replyTo}}</text></view>
+        <view class="row-actions">
+          <button wx:if="{{item.hidden}}" class="btn btn-sm" data-id="{{item.id}}" data-next="false" bindtap="toggleComment">恢复显示</button>
+          <button wx:else class="btn btn-sm btn-danger" data-id="{{item.id}}" data-next="true" bindtap="toggleComment">隐藏</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="card compact">
+      <view wx:if="{{!audit.length}}" class="t-sm muted">暂无审计记录。</view>
+      <view wx:for="{{audit}}" wx:key="id" class="admin-row">
+        <view class="fw-semibold">{{item.action}} · {{item.target}}</view>
+        <view class="t-xs dim">{{item.at}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="build-tag">{{buildTag}}</view>
+  <nav-bar active="mine" />
+</view>

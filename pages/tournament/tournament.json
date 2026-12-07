@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "锦标赛",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/nav-bar"
+  }
+}

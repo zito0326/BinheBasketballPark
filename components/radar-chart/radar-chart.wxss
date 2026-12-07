@@ -1,0 +1,2 @@
+.radar-wrap { display: flex; justify-content: center; padding: 8rpx 0; }
+.radar-canvas { width: 460rpx; height: 360rpx; border-radius: var(--radius-sm); background: var(--navy-900, #0B1936); }

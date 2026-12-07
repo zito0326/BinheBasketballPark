@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "球员排名",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/nav-bar",
+    "radar-chart": "/components/radar-chart/radar-chart",
+    "trend-chart": "/components/trend-chart/trend-chart",
+    "comment-wall": "/components/comment-wall/comment-wall"
+  }
+}

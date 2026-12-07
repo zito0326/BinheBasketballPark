@@ -1,0 +1,472 @@
+<view class="page">
+  <view class="view-hd">
+    <view>
+      <view class="view-title">在线球员资料库</view>
+      <view class="view-desc">全员统一数值 · 五维属性 + 综合排名 · 认领与社区打分已开放</view>
+    </view>
+    <view class="view-actions">
+      <button class="btn btn-primary btn-sm" bindtap="goMine">认领球员</button>
+      <button class="btn btn-secondary btn-sm" bindtap="goRanking">排行榜</button>
+    </view>
+  </view>
+
+  <!-- 管理工具：仅管理员可见，且默认收起，避免普通用户看到导入/导出/删除等维护入口 -->
+  <view wx:if="{{isAdmin}}" class="admin-tools">
+    <view class="at-hd" bindtap="toggleTools">
+      <text class="fw-semibold">管理工具</text>
+      <text class="t-xs dim">仅管理员可见 · {{toolsOpen ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+    <view wx:if="{{toolsOpen}}" class="at-body">
+      <button class="btn btn-ghost btn-sm at-btn" bindtap="seedPlayers">导入默认（本地调试）</button>
+      <button class="btn btn-ghost btn-sm at-btn" data-mode="csv" bindtap="openImport">批量导入（本地调试）</button>
+      <button class="btn btn-ghost btn-sm at-btn" data-mode="json" bindtap="openImport">导入 JSON（本地调试）</button>
+      <button class="btn btn-ghost btn-sm at-btn" bindtap="exportLibrary">导出（本地调试）</button>
+      <button class="btn btn-secondary btn-sm at-btn" bindtap="toggleMulti">{{multi ? '退出多选' : '多选删除'}}</button>
+      <button class="btn btn-secondary btn-sm at-btn" bindtap="openCommentsAdmin">评论审核</button>
+      <button class="btn btn-primary btn-sm at-btn" bindtap="openEditor">＋ 新增球员</button>
+    </view>
+  </view>
+
+  <!-- 工具栏 -->
+  <view class="players-toolbar">
+    <view class="search-input">
+      <input class="input" type="text" placeholder="搜索姓名或球衣号" value="{{search}}" bindinput="onSearch" />
+    </view>
+    <view class="seg tag-seg">
+      <view wx:for="{{tagOptions}}" wx:key="value"
+            class="seg-item {{tag === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}" bindtap="onTag">{{item.label}}</view>
+    </view>
+    <picker class="sort-picker" mode="selector" range="{{sortLabels}}" value="{{sortIndex}}" bindchange="onSort">
+      <view class="btn btn-secondary btn-sm">排序：{{sortLabels[sortIndex]}}</view>
+    </picker>
+  </view>
+
+  <!-- 统计条 -->
+  <view class="stat-strip mt-4">
+    <view class="stat-cell"><text class="v">{{stat.count}}</text><text class="k">名球员</text></view>
+    <view class="stat-cell"><text class="v">{{stat.avg}}</text><text class="k">平均综合</text></view>
+    <view class="stat-cell"><text class="v">{{stat.grinder}}</text><text class="k">工兵</text></view>
+    <view class="stat-cell"><text class="v">{{stat.shooter}}</text><text class="k">射手</text></view>
+    <view class="stat-cell"><text class="v">{{stat.slasher}}</text><text class="k">突破手</text></view>
+  </view>
+
+  <!-- 多选操作栏 -->
+  <view wx:if="{{multi}}" class="multi-bar">
+    <text>已选 {{selectedCount}} / {{cards.length}} 人</text>
+    <view class="row gap-2">
+      <button class="btn btn-ghost btn-sm" bindtap="selectAll">{{allSelected ? '取消全选' : '全选'}}</button>
+      <button class="btn btn-danger btn-sm" disabled="{{selectedCount === 0}}" bindtap="deleteSelected">删除选中 ({{selectedCount}})</button>
+      <button class="btn btn-secondary btn-sm" bindtap="toggleMulti">退出多选</button>
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view wx:if="{{emptyState}}" class="card compact empty">
+    <view class="empty-glyph">{{emptyState.glyph}}</view>
+    <view class="empty-title">{{emptyState.title}}</view>
+    <view class="empty-desc">{{emptyState.desc}}</view>
+    <view class="empty-actions">
+      <button wx:if="{{emptyState.clearable}}" class="btn btn-primary btn-sm" bindtap="clearFilters">清除筛选</button>
+      <block wx:if="{{isAdmin}}">
+        <button class="btn btn-secondary btn-sm" bindtap="seedPlayers">导入默认球员库</button>
+        <button class="btn btn-ghost btn-sm" bindtap="openImport">批量导入</button>
+        <button class="btn btn-ghost btn-sm" bindtap="openEditor">＋ 新增球员</button>
+      </block>
+      <button wx:else class="btn btn-primary btn-sm" bindtap="goMine">去认领或自创球员</button>
+    </view>
+  </view>
+
+  <!-- 球员卡片 -->
+  <view class="players-grid">
+    <view wx:for="{{cards}}" wx:key="id"
+          class="player-card card compact {{item.selected ? 'is-selected' : ''}} {{item.honor ? (item.honor.crown ? 'is-champ' : 'is-top') : ''}}"
+          data-id="{{item.id}}" bindtap="onCardTap">
+      <view class="pc-hd">
+        <view class="avatar md" style="background:{{item.bg}}">
+          <image wx:if="{{item.avatar}}" class="avatar-img" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.initials}}</text>
+        </view>
+        <view class="grow">
+          <view class="row gap-2">
+            <!-- S4：名字前的冠冕徽章（前 3 冠冕 / 4–10 星标） -->
+            <view wx:if="{{item.honor}}" class="honor honor-sm honor-{{item.honor.cls}}">
+              <view class="honor-peak"></view>
+              <text class="honor-no">{{item.honor.no}}</text>
+            </view>
+            <text class="pc-name">{{item.name}}</text>
+            <text class="t-xs dim">{{item.numberText}}</text>
+          </view>
+          <view class="row gap-2 mt-2">
+            <text wx:if="{{item.honor}}" class="honor-tag honor-tag-{{item.honor.cls}}">{{item.honor.label}}</text>
+            <text wx:else class="badge badge-gold">#{{item.rank}}</text>
+            <text class="badge">{{item.tag}}</text>
+            <text class="t-sm fw-semibold">综合 {{item.overall}}</text>
+            <text wx:if="{{item.lastGoat}}" class="honor-tag honor-tag-prev">上周 GOAT</text>
+          </view>
+          <view wx:if="{{item.suspended}}" class="badge badge-danger mt-2">停赛 {{item.suspendN}} 场</view>
+        </view>
+        <view wx:if="{{multi}}" class="pc-check {{item.selected ? 'on' : ''}}">{{item.selected ? '✓' : ''}}</view>
+      </view>
+      <!-- 数值展示：两列三行的迷你指标，数值右对齐固定宽度，条形只作辅助，永不超过屏幕 -->
+      <view class="pc-attrs">
+        <view wx:for="{{item.bars}}" wx:for-item="b" wx:key="key" class="pa-cell">
+          <view class="pa-top">
+            <text class="pa-label">{{b.label}}</text>
+            <text class="pa-val {{b.level}}">{{b.value}}</text>
+          </view>
+          <view class="pa-track"><view class="pa-fill {{b.level}}" style="width:{{b.value}}%"></view></view>
+        </view>
+      </view>
+      <view wx:if="{{item.note}}" class="pc-note">“{{item.note}}”</view>
+      <view wx:if="{{!multi}}" class="pc-actions">
+        <button class="btn btn-primary btn-sm pc-btn" data-id="{{item.id}}" catchtap="goMine">认领</button>
+        <button wx:if="{{isAdmin}}" class="btn btn-secondary btn-sm pc-btn" data-id="{{item.id}}" catchtap="openEditorById">编辑</button>
+        <block wx:if="{{isAdmin}}">
+          <button class="btn btn-ghost btn-sm pc-btn" data-id="{{item.id}}" catchtap="duplicateOne">复制</button>
+          <button class="btn btn-ghost btn-sm pc-btn" data-id="{{item.id}}" catchtap="removeOne">删除</button>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 球员详情 -->
+  <view wx:if="{{detail.visible}}" class="modal-mask" catchtap="noop">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd">
+        <view class="row gap-2 grow">
+          <text class="modal-title truncate">{{detail.name}} · 球员详情</text>
+          <text wx:if="{{detail.honor}}" class="honor-tag honor-tag-{{detail.honor.cls}}">{{detail.honor.label}}</text>
+        </view>
+        <view class="modal-close" bindtap="closeDetail">×</view>
+      </view>
+
+      <!-- GOAT 专属特效：金色横幅 + 扫光 + 浮动粒子（仅全库第 1 名渲染） -->
+      <view wx:if="{{detail.champion}}" class="champ">
+        <view class="champ-banner">
+          <view class="champ-shine"></view>
+          <view class="champ-banner-inner">
+            <view class="champ-crown">
+              <view class="honor honor-gold"><view class="honor-peak"></view><text class="honor-no">1</text></view>
+            </view>
+            <view class="champ-text">
+              <text class="champ-title">资料库榜首 · GOAT</text>
+              <text class="champ-sub">社区公认的当前最强</text>
+            </view>
+            <text class="champ-live">RANK #1</text>
+          </view>
+        </view>
+        <view class="champ-sparks">
+          <view class="spark s1"></view><view class="spark s2"></view><view class="spark s3"></view><view class="spark s4"></view>
+          <view class="spark s5"></view><view class="spark s6"></view><view class="spark s7"></view><view class="spark s8"></view>
+        </view>
+      </view>
+
+      <view class="row gap-4">
+        <view class="champ-av">
+          <view class="avatar lg" style="background:{{detail.bg}}">
+            <image wx:if="{{detail.avatar}}" class="avatar-img" src="{{detail.avatar}}" mode="aspectFill" />
+            <text wx:else>{{detail.initials}}</text>
+          </view>
+          <view wx:if="{{detail.champion}}" class="champ-ring"></view>
+        </view>
+        <view class="grow">
+          <view class="fw-semibold">{{detail.name}} {{detail.numberText}}</view>
+          <view class="t-sm muted">惯用手 {{detail.hand}} · 综合 {{detail.overall}}</view>
+          <view class="row gap-2 mt-2">
+            <text class="badge">{{detail.tag}}</text>
+            <text wx:if="{{detail.honor}}" class="badge">{{detail.rankLabel}}</text>
+            <text wx:if="{{detail.lastGoat}}" class="honor-tag honor-tag-prev">上周 GOAT</text>
+          </view>
+          <view wx:if="{{detail.note}}" class="t-sm muted mt-2">“{{detail.note}}”</view>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title detail-sec-title-act">
+          <text>六维属性</text>
+          <text class="sec-act" data-self="0" catchtap="openScore">打分 ›</text>
+        </view>
+        <!-- S13：点六维雷达图也能进打分（雷达图组件 emit tap，外层再兜一层） -->
+        <view class="radar-hit" data-self="0" catchtap="openScore">
+          <radar-chart bars="{{detail.bars}}" bind:tap="openScore" data-self="0" />
+        </view>
+        <view class="radar-hint">点击图表即可为 TA 打分</view>
+        <view wx:for="{{detail.bars}}" wx:key="key" class="attrbar">
+          <text class="attrbar-label">{{item.label}}</text>
+          <view class="attrbar-track"><view class="attrbar-fill {{item.level}}" style="width:{{item.value}}%"></view></view>
+          <text class="attrbar-val">{{item.value}}</text>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">21 项细分能力区间</view>
+        <view wx:for="{{detail.attr20}}" wx:key="key" class="attr20-row">
+          <text class="attr20-name">{{item.label}}</text>
+          <text class="attr20-range num">{{item.min}} – {{item.max}}</text>
+          <text class="attr20-mid dim">中 {{item.mid}}</text>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">性格</view>
+        <view class="t-sm muted">波动 {{detail.persona.volatility}} · 社交 {{detail.persona.social}}</view>
+        <view class="t-sm muted">{{detail.persona.comboName}} · {{detail.persona.volatilityTag}} / {{detail.persona.socialTag}}</view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">技能包</view>
+        <view wx:if="{{detail.skills.length === 0}}" class="t-sm dim">暂无技能包</view>
+        <view wx:for="{{detail.skills}}" wx:key="name" class="list-item">
+          <text class="grow">{{item.name}} · {{item.type}}</text>
+          <text class="t-xs dim">触发 {{item.rate}} 加成 {{item.bonus}}</text>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">羁绊</view>
+        <view wx:if="{{detail.bonds.length === 0}}" class="t-sm dim">暂无羁绊</view>
+        <view wx:for="{{detail.bonds}}" wx:key="targetName" class="list-item">
+          <text class="grow">{{item.targetName}} · {{item.bondType}}</text>
+          <text class="t-xs dim">{{item.effectType}} +{{item.bonusValue}}</text>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">伤病与耐操度</view>
+        <view class="t-sm muted">耐操度 {{detail.durability}} · 停赛 {{detail.suspended}} 场</view>
+        <view wx:if="{{detail.injuries.length === 0}}" class="t-sm dim">当前无伤病 ✓ 健康</view>
+        <view wx:for="{{detail.injuries}}" wx:key="type" class="list-item">
+          <text class="grow">{{item.type}} · 程度 {{item.severity}}</text>
+          <text class="t-xs dim">恢复 {{item.recovery}}</text>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">生涯数据</view>
+        <view wx:if="{{!detail.career}}" class="t-sm dim">这名球员还没打过被记录的比赛。</view>
+        <block wx:else>
+        <view wx:if="{{detail.careerKpi.length > 0}}" class="career-grid career-kpi">
+          <view wx:for="{{detail.careerKpi}}" wx:key="label" class="career-cell">{{item.label}} {{item.value}}</view>
+        </view>
+        <view class="career-grid">
+          <view class="career-cell">场次 {{detail.career.games}}</view>
+          <view class="career-cell">胜 {{detail.career.wins}}</view>
+          <view class="career-cell">总得分 {{detail.career.pts}}</view>
+          <view class="career-cell">单场最高 {{detail.career.highPts}}</view>
+          <view class="career-cell">命中 {{detail.career.fgm}}/{{detail.career.fga}}</view>
+          <view class="career-cell">远投 {{detail.career.pm}}/{{detail.career.pa}}</view>
+          <view class="career-cell">篮板 {{detail.career.reb}}</view>
+          <view class="career-cell">助攻 {{detail.career.ast}}</view>
+          <view class="career-cell">抢断 {{detail.career.stl}}</view>
+          <view class="career-cell">盖帽 {{detail.career.blk}}</view>
+        </view>
+        </block>
+      </view>
+
+      <view wx:if="{{detail.honors.length > 0}}" class="detail-sec">
+        <view class="detail-sec-title">赛事荣誉</view>
+        <view wx:for="{{detail.honors}}" wx:key="label" class="list-item">
+          <text class="grow">{{item.label}}</text><text class="t-xs dim">{{item.value}}</text>
+        </view>
+      </view>
+
+      <view class="detail-sec">
+        <view class="detail-sec-title">社区打分</view>
+        <view class="t-xs dim">进入打分时起始值＝TA 当前分数，只调你要改的维度；同一球员 3 天内只能打一次。</view>
+        <view class="t-xs dim">评分为六维：投射·突破·防守·篮板·耐力·传球；综合分由系统按五维推导，不单独打分。</view>
+        <view class="score-acts">
+          <button class="btn btn-secondary btn-sm score-act" data-self="0" catchtap="openScore">给 TA 打分</button>
+          <button wx:if="{{detail.isMine}}" class="btn btn-primary btn-sm score-act" data-self="1" catchtap="openScore">自评打分</button>
+        </view>
+        <view wx:if="{{!detail.isMine}}" class="t-xs dim mt-2">「自评打分」只对已认领该球员的本人开放。</view>
+      </view>
+
+      <!-- 社区评价（S4）：热评 + 列表 + 快捷短语发表 -->
+      <view class="detail-sec">
+        <comment-wall player-key="{{detail.playerKey}}" is-admin="{{isAdmin}}"></comment-wall>
+      </view>
+
+      <view class="modal-ft">
+        <button wx:if="{{isAdmin}}" class="btn btn-secondary btn-sm" data-id="{{detail.id}}" catchtap="openEditorById">编辑此球员</button>
+        <button class="btn btn-primary btn-sm" bindtap="closeDetail">关闭</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新增 / 编辑 -->
+  <view wx:if="{{editor.visible}}" class="modal-mask" catchtap="noop">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd">
+        <text class="modal-title">{{editor.isEdit ? '编辑球员' : '新增球员'}}</text>
+        <view class="modal-close" bindtap="closeEditor">×</view>
+      </view>
+
+      <view class="row gap-4 mb-4">
+        <view class="avatar lg" style="background:#DFE4EB" bindtap="chooseAvatar">
+          <image wx:if="{{editor.avatarSrc}}" class="avatar-img" src="{{editor.avatarSrc}}" mode="aspectFill" />
+          <text wx:else>＋头像</text>
+        </view>
+        <view class="grow">
+          <button class="btn btn-secondary btn-sm" bindtap="chooseAvatar">上传头像</button>
+          <button class="btn btn-ghost btn-sm" bindtap="removeAvatar">移除</button>
+          <view class="t-xs dim mt-2">选图后可拖动、双指缩放，按圆形取景框裁剪为 96×96</view>
+        </view>
+      </view>
+
+      <view class="field {{editor.errors.name ? 'invalid' : ''}}">
+        <text class="field-label">姓名</text>
+        <input class="input" maxlength="8" value="{{editor.name}}" data-k="name" bindinput="onEditorInput" placeholder="最多 8 个字" />
+        <view wx:if="{{editor.errors.name}}" class="field-error">{{editor.errors.name}}</view>
+      </view>
+      <view class="row gap-4">
+        <view class="field grow {{editor.errors.number ? 'invalid' : ''}}">
+          <text class="field-label">球衣号</text>
+          <input class="input" type="number" value="{{editor.number}}" data-k="number" bindinput="onEditorInput" />
+          <view wx:if="{{editor.errors.number}}" class="field-error">{{editor.errors.number}}</view>
+        </view>
+        <view class="field grow">
+          <text class="field-label">惯用手</text>
+          <picker mode="selector" range="{{handLabels}}" value="{{editor.handIndex}}" bindchange="onHand">
+            <view class="input">{{handLabels[editor.handIndex]}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="slider-list">
+        <view wx:for="{{attrKeys}}" wx:key="*this" class="slider-row">
+          <text class="slider-label">{{attrLabels[item]}}</text>
+          <slider class="grow" min="0" max="100" value="{{editor.attrs[item]}}" data-k="{{item}}" bindchange="onSlider" show-value />
+        </view>
+        <view class="slider-row">
+          <text class="slider-label">传球</text>
+          <slider class="grow" min="0" max="100" value="{{editor.passing}}" data-k="passing" bindchange="onSlider" show-value />
+        </view>
+      </view>
+      <view wx:if="{{editor.errors.passing}}" class="field-error">{{editor.errors.passing}}</view>
+
+      <view class="attr20-editor mt-4">
+        <view class="row between" bindtap="toggleAttr20">
+          <text class="fw-semibold">21 项细分能力（{{editor.attr20Open ? '收起' : '展开编辑'}}）</text>
+          <text class="t-xs dim">{{editor.attr20Open ? '▲' : '▼'}}</text>
+        </view>
+        <view wx:if="{{editor.attr20Open}}">
+          <view class="t-xs dim mb-4">每项设置能力波动区间，保存后直接参与引擎计算；默认 55–65。</view>
+          <view wx:for="{{editor.attr20Rows}}" wx:key="key" class="attr20-edit-row">
+            <text class="attr20-edit-label">{{item.label}}</text>
+            <view class="attr20-edit-sliders">
+              <view class="row gap-2"><text class="t-xs dim">下限</text>
+                <slider class="grow" min="0" max="100" value="{{item.min}}"
+                        data-i="{{index}}" data-w="min" bindchange="onAttr20Slider" show-value />
+              </view>
+              <view class="row gap-2"><text class="t-xs dim">上限</text>
+                <slider class="grow" min="0" max="100" value="{{item.max}}"
+                        data-i="{{index}}" data-w="max" bindchange="onAttr20Slider" show-value />
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="field mt-4 {{editor.errors.note ? 'invalid' : ''}}">
+        <text class="field-label">备注</text>
+        <input class="input" maxlength="50" value="{{editor.note}}" data-k="note" bindinput="onEditorInput" placeholder="最多 50 字" />
+        <view wx:if="{{editor.errors.note}}" class="field-error">{{editor.errors.note}}</view>
+      </view>
+
+      <view class="row gap-4 preview-row">
+        <text class="t-sm muted">实时预览</text>
+        <text class="fw-semibold">综合 {{editor.previewOverall}}</text>
+      </view>
+
+      <view class="modal-ft">
+        <button class="btn btn-secondary btn-sm" bindtap="closeEditor">取消</button>
+        <button class="btn btn-primary btn-sm" bindtap="saveEditor">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 头像裁剪（Task 5） -->
+  <view wx:if="{{crop.visible}}" class="modal-mask" catchtap="noop">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd">
+        <text class="modal-title">调整头像</text>
+        <view class="modal-close" bindtap="closeCrop">×</view>
+      </view>
+      <view class="t-sm muted mb-4">拖动图片调整位置，双指缩放调整大小，圆形区域内的内容会保存为头像。</view>
+      <movable-area class="crop-area">
+        <movable-view class="crop-view" direction="all" scale="{{true}}"
+                      scale-min="1" scale-max="3" bindchange="onCropMove" bindscale="onCropScale">
+          <image class="crop-img" src="{{crop.path}}" mode="aspectFill" />
+        </movable-view>
+        <view class="crop-frame"></view>
+      </movable-area>
+      <view class="modal-ft">
+        <button class="btn btn-secondary btn-sm" bindtap="closeCrop">取消</button>
+        <button class="btn btn-primary btn-sm" bindtap="confirmCrop">确认裁剪</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导入 -->
+  <view wx:if="{{io.visible}}" class="modal-mask" catchtap="noop">
+    <view class="modal-box" catchtap="noop">
+      <view class="modal-hd">
+        <text class="modal-title">{{io.title}}</text>
+        <view class="modal-close" bindtap="closeIo">×</view>
+      </view>
+      <block wx:if="{{io.stage === 'input'}}">
+        <view wx:if="{{io.mode === 'csv'}}" class="t-sm muted mb-4">
+          每行 9 列：name, number, hand, shooting, driving, defense, rebounding, stamina, note。表头行可省略。
+        </view>
+        <view wx:else class="t-sm muted mb-4">粘贴此前「导出」得到的 JSON 文本，按 id 去重后导入。</view>
+        <textarea class="textarea" value="{{io.text}}" bindinput="onIoText" placeholder="在此粘贴内容" />
+        <view class="modal-ft">
+          <button class="btn btn-secondary btn-sm" bindtap="closeIo">取消</button>
+          <button class="btn btn-primary btn-sm" bindtap="planImport">解析预览</button>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="stat-strip mb-4">
+          <view class="stat-cell"><text class="v">{{io.plan.rows.length}}</text><text class="k">可导入</text></view>
+          <view class="stat-cell"><text class="v">{{io.plan.problems.length}}</text><text class="k">问题</text></view>
+          <view class="stat-cell"><text class="v">{{io.plan.dup}}</text><text class="k">重复</text></view>
+        </view>
+        <view wx:if="{{io.plan.problems.length > 0}}" class="import-problems">
+          <view class="t-sm fw-semibold mb-4">这些数据需要先改好</view>
+          <view wx:for="{{io.plan.problems}}" wx:key="line" class="import-problem">
+            <text class="badge badge-danger">第 {{item.line}} 条</text>
+            <text class="t-sm grow">{{item.reason}}</text>
+          </view>
+        </view>
+        <view class="detail-sec-title mt-4">导入预览（{{io.plan.rows.length}} 人）</view>
+        <view wx:for="{{io.plan.rows}}" wx:key="idx" class="import-preview-row">
+          <text class="grow">{{item.label}}</text>
+          <text class="t-xs dim">#{{item.number}} · {{item.hand}}</text>
+        </view>
+        <view wx:if="{{io.plan.rows.length === 0}}" class="t-sm dim">没有可导入的球员。</view>
+        <view class="modal-ft">
+          <button class="btn btn-secondary btn-sm" bindtap="backToInput">返回修改</button>
+          <button class="btn btn-primary btn-sm" disabled="{{io.plan.rows.length === 0}}" bindtap="commitImport">确认导入 {{io.plan.rows.length}} 人</button>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- S12 社区打分面板（挂在页面根部：叠在球员详情之上） -->
+  <score-panel
+    visible="{{score.visible}}"
+    target-key="{{score.targetKey}}"
+    target-name="{{score.targetName}}"
+    is-self="{{score.isSelf}}"
+    init="{{score.init}}"
+    cooldown-text="{{score.cooldownText}}"
+    can-submit="{{score.canSubmit}}"
+    block-tip="{{score.blockTip}}"
+    bind:close="closeScore"
+    bind:done="onScoreDone"
+  ></score-panel>
+
+  <canvas type="2d" id="avatar-canvas" class="avatar-canvas"></canvas>
+  <nav-bar active="players" />
+</view>

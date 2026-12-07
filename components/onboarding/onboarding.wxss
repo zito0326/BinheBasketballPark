@@ -1,0 +1,141 @@
+/* ===== components/onboarding —— 新手引导（S15）
+ * 隔离样式：只用 CSS 变量，不引用 app.wxss 公共类。
+ */
+.ob-card {
+  margin-top: var(--sp-5);
+  border-radius: var(--radius);
+  background: var(--surface-0);
+  box-shadow: var(--shadow-card);
+  border: 2rpx solid var(--n-100);
+  overflow: hidden;
+}
+
+.ob-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 22rpx 24rpx 12rpx;
+}
+.ob-hd-left { display: flex; align-items: baseline; gap: 12rpx; min-width: 0; }
+.ob-title { font-size: 28rpx; font-weight: 600; color: var(--navy-900); }
+.ob-prog { font-size: 22rpx; color: var(--n-500); }
+.ob-toggle { flex-shrink: 0; font-size: 22rpx; color: var(--brand-500); }
+
+.ob-track {
+  height: 6rpx; margin: 0 24rpx;
+  border-radius: 999rpx; background: var(--n-100);
+  overflow: hidden;
+}
+.ob-track-fill {
+  height: 100%; border-radius: 999rpx;
+  background: var(--brand-500);
+  transition: width .25s ease;
+}
+
+.ob-body { padding: 8rpx 24rpx 20rpx; }
+
+.ob-row {
+  display: flex; align-items: center; gap: 14rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid var(--n-100);
+}
+.ob-row:last-child { border-bottom: 0; }
+.ob-row.is-done .ob-row-title { color: var(--n-400); text-decoration: line-through; }
+.ob-row.is-done .ob-row-desc { color: var(--n-400); }
+
+.ob-dot {
+  flex-shrink: 0;
+  width: 44rpx; height: 44rpx; line-height: 40rpx; text-align: center;
+  border-radius: 50%;
+  font-size: 24rpx; font-weight: 600;
+  color: var(--brand-600); background: var(--brand-50);
+  border: 2rpx solid var(--brand-100);
+}
+.ob-row.is-done .ob-dot {
+  color: var(--surface-0); background: var(--success); border-color: var(--success);
+}
+
+.ob-grow { flex: 1 1 auto; min-width: 0; }
+.ob-row-title { font-size: 26rpx; font-weight: 600; color: var(--n-900); }
+.ob-row-desc { margin-top: 4rpx; font-size: 22rpx; color: var(--n-500); line-height: 1.45; }
+
+.ob-act {
+  flex-shrink: 0;
+  padding: 10rpx 20rpx;
+  border-radius: var(--radius-sm);
+  font-size: 23rpx; font-weight: 600;
+  color: var(--surface-0); background: var(--brand-500);
+}
+.ob-act:active { background: var(--brand-600); }
+
+.ob-finish {
+  display: flex; align-items: center; justify-content: space-between; gap: 12rpx;
+  margin-top: 14rpx; padding: 14rpx 18rpx;
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+}
+.ob-finish-txt { font-size: 23rpx; color: var(--success); }
+
+.ob-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12rpx;
+  margin-top: 14rpx;
+}
+.ob-link { font-size: 22rpx; color: var(--brand-500); }
+.ob-foot-note { font-size: 20rpx; color: var(--n-400); }
+
+/* ---- 向导弹层 ---- */
+.ob-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 1100;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(11, 25, 54, .55);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ob-sheet {
+  box-sizing: border-box; width: 100%;
+  padding: 26rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-0);
+}
+.ob-sheet-hd {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.ob-sheet-title { font-size: 30rpx; font-weight: 700; color: var(--navy-900); }
+.ob-close {
+  flex-shrink: 0; width: 56rpx; height: 56rpx; line-height: 52rpx; text-align: center;
+  font-size: 38rpx; color: var(--n-500);
+  border-radius: var(--radius-sm); background: var(--n-100);
+}
+
+.ob-dots { display: flex; align-items: center; gap: 10rpx; margin-top: 16rpx; }
+.ob-dot-mark { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--n-200); }
+.ob-dot-mark.on { background: var(--brand-500); width: 26rpx; border-radius: 999rpx; }
+.ob-dots-text { margin-left: 8rpx; font-size: 21rpx; color: var(--n-400); }
+
+.ob-sheet-title2 {
+  margin-top: 16rpx;
+  font-size: 30rpx; font-weight: 600; color: var(--navy-900);
+}
+.ob-lines { margin-top: 12rpx; }
+.ob-line {
+  font-size: 25rpx; line-height: 1.65; color: var(--n-600);
+  padding: 4rpx 0;
+}
+
+.ob-sheet-cta { margin-top: 18rpx; }
+.ob-btn {
+  display: inline-block; text-align: center;
+  padding: 14rpx 28rpx; border-radius: var(--radius-sm);
+  font-size: 25rpx; font-weight: 600;
+}
+.ob-btn-primary {
+  display: block; width: 100%;
+  color: var(--surface-0); background: var(--brand-500);
+}
+.ob-btn-solid { color: var(--surface-0); background: var(--navy-900); }
+.ob-btn-ghost { color: var(--n-600); background: var(--n-100); }
+
+.ob-sheet-ft {
+  display: flex; align-items: center; justify-content: flex-end; gap: 12rpx;
+  margin-top: 20rpx;
+}

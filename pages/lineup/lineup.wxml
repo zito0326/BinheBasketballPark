@@ -1,0 +1,164 @@
+<view class="page">
+  <view class="view-hd">
+    <view>
+      <view class="view-title">阵容编排</view>
+      <view class="view-desc">两队各 4 人上场。点球员池入队，点槽位移出。</view>
+    </view>
+    <view class="view-actions">
+      <button class="btn btn-ghost btn-sm" bindtap="clearAll">清空</button>
+      <button class="btn btn-secondary btn-sm" bindtap="swapTeams">交换两队</button>
+      <button class="btn btn-secondary btn-sm" bindtap="randomBalance">随机均衡分队</button>
+    </view>
+  </view>
+
+  <!-- 参数 -->
+  <view class="card compact lineup-params">
+    <view class="lp-block">
+      <text class="lp-label">比赛模式</text>
+      <view class="seg">
+        <view wx:for="{{modes}}" wx:key="value" class="seg-item {{mode === item.value ? 'active' : ''}}"
+              data-value="{{item.value}}" bindtap="onMode">{{item.label}}</view>
+      </view>
+    </view>
+    <view class="lp-block">
+      <text class="lp-label">目标分</text>
+      <view class="seg">
+        <view wx:for="{{presets}}" wx:key="value" class="seg-item {{item.active ? 'active' : ''}}"
+              data-value="{{item.value}}" bindtap="onPreset">{{item.label}}</view>
+      </view>
+      <view class="row gap-2 mt-2">
+        <input class="input num-input" type="number" placeholder="自定义" value="{{customTarget}}" bindinput="onCustomInput" bindconfirm="applyCustomTarget" />
+        <button class="btn btn-secondary btn-sm" bindtap="applyCustomTarget">应用</button>
+      </view>
+      <view wx:if="{{targetErr}}" class="field-error">{{targetErr}}</view>
+    </view>
+    <view class="lp-block">
+      <text class="lp-label">替补</text>
+      <picker mode="selector" range="{{benchOptions}}" value="{{benchIndex}}" bindchange="onBench">
+        <view class="input w-sm">{{benchOptions[benchIndex]}}</view>
+      </picker>
+    </view>
+    <view class="lp-block">
+      <text class="lp-label">自动轮换</text>
+      <switch checked="{{rotation}}" bindchange="onRotation" color="#1D428A" />
+    </view>
+    <view class="lp-block">
+      <text class="lp-label">纯文字模式</text>
+      <switch checked="{{textOnly}}" bindchange="onTextOnly" color="#1D428A" />
+    </view>
+    <view class="lp-note t-xs dim">{{paramNote}}</view>
+  </view>
+
+  <!-- 两队 -->
+  <view class="lineup-teams">
+    <view wx:for="{{teams}}" wx:key="side" class="card compact team-panel">
+      <view class="row gap-3">
+        <view class="team-dot" style="background:{{item.color}}"></view>
+        <input class="input team-name" maxlength="8" value="{{item.name}}" data-side="{{item.side}}" bindinput="onTeamName" />
+      </view>
+      <view class="color-row">
+        <view wx:for="{{item.colorOptions}}" wx:for-item="co" wx:key="value"
+              class="color-dot {{co.active ? 'on' : ''}}" style="background:{{co.value}}"
+              data-side="{{item.side}}" data-value="{{co.value}}" bindtap="onTeamColor"></view>
+      </view>
+      <view class="team-strength">实力 {{item.strength}} / {{item.filled}} 人</view>
+      <view class="slots">
+        <view wx:for="{{item.slots}}" wx:for-item="s" wx:key="index"
+              class="slot {{s.empty ? 'empty' : ''}} {{s.suspended ? 'suspended' : ''}}"
+              data-side="{{item.side}}" data-idx="{{index}}" bindtap="removeSlot">
+          <block wx:if="{{s.empty}}"><text class="t-sm dim">空位 {{s.index}}</text></block>
+          <block wx:else>
+            <view class="avatar sm" style="background:{{s.bg}}">
+              <image wx:if="{{s.avatar}}" class="avatar-img" src="{{s.avatar}}" mode="aspectFill" />
+              <text wx:else>{{s.initials}}</text>
+            </view>
+            <text class="grow slot-name">{{s.name}} {{s.numberText}}</text>
+            <text class="t-xs dim">{{s.overall}}</text>
+            <text wx:if="{{s.suspended}}" class="badge badge-danger">停赛</text>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 球员池 -->
+  <view class="card compact pool mt-4">
+    <view class="card-hd">
+      <text class="card-title">球员池</text>
+      <text class="t-xs dim">{{pool.length}} 人</text>
+    </view>
+    <view class="pool-cta">
+      <text class="t-sm dim">要选参赛人员，按这里 👇</text>
+      <button class="btn btn-secondary btn-sm" bindtap="toggleSelectMode">{{selectMode ? '✓ 完成选名单' : '👥 选参赛名单'}}</button>
+    </view>
+    <view class="row between gap-3 mt-2">
+      <text class="t-xs dim">{{participantText}}</text>
+      <view wx:if="{{selectMode}}" class="row gap-2">
+        <button class="btn btn-ghost btn-sm" data-on="1" bindtap="participantAll">全选</button>
+        <button class="btn btn-ghost btn-sm" data-on="0" bindtap="participantAll">清空</button>
+      </view>
+    </view>
+    <view class="search-input mt-2">
+      <input class="input" placeholder="搜索球员池" value="{{poolSearch}}" bindinput="onPoolSearch" />
+    </view>
+    <view wx:if="{{poolEmpty}}" class="empty">
+      <view class="empty-title">{{poolEmpty}}</view>
+      <button class="btn btn-ghost btn-sm" data-route="players" bindtap="goPlayers">去球员库</button>
+    </view>
+    <view class="pool-list">
+      <view wx:for="{{pool}}" wx:key="id" class="pool-row">
+        <view class="avatar sm" style="background:{{item.bg}}">
+          <image wx:if="{{item.avatar}}" class="avatar-img" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.initials}}</text>
+        </view>
+        <view class="grow">
+          <view class="row gap-2"><text class="fw-semibold">{{item.name}}</text><text class="t-xs dim">{{item.numberText}}</text></view>
+          <view class="row gap-2"><text class="badge">{{item.tag}}</text><text class="t-xs dim">综合 {{item.overall}}</text></view>
+        </view>
+        <block wx:if="{{selectMode}}">
+          <button class="btn {{item.participant ? 'btn-primary' : 'btn-secondary'}} btn-sm"
+                  data-id="{{item.id}}" bindtap="toggleParticipant">{{item.participant ? '✓ 参赛' : '参赛'}}</button>
+        </block>
+        <block wx:else>
+          <button class="btn btn-secondary btn-sm" disabled="{{item.disabled}}" data-side="home" data-id="{{item.id}}" bindtap="addTo">主</button>
+          <button class="btn btn-secondary btn-sm" disabled="{{item.disabled}}" data-side="away" data-id="{{item.id}}" bindtap="addTo">客</button>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实力对比 -->
+  <view wx:if="{{versus.show}}" class="card compact mt-4">
+    <view class="card-hd">
+      <text class="card-title">实力对比</text>
+      <text class="t-xs dim">仅供参考，不参与规则判定</text>
+    </view>
+    <view class="versus-head">
+      <text>{{versus.homeName}} {{versus.homeStrength}}</text>
+      <text class="t-sm dim">{{versus.homePct}}% : {{versus.awayPct}}%</text>
+      <text>{{versus.awayStrength}} {{versus.awayName}}</text>
+    </view>
+    <view class="versus-bar">
+      <view class="versus-home" style="width:{{versus.homePct}}%"></view>
+      <view class="versus-away" style="width:{{versus.awayPct}}%"></view>
+    </view>
+    <view wx:for="{{versus.rows}}" wx:key="label" class="versus-row">
+      <text class="versus-label">{{item.label}}</text>
+      <view class="versus-side"><view class="versus-fill home" style="width:{{item.hpct}}%"></view></view>
+      <text class="versus-num">{{item.hv}}</text>
+      <text class="versus-num">{{item.av}}</text>
+      <view class="versus-side"><view class="versus-fill away" style="width:{{item.apct}}%"></view></view>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="lineup-footer mt-4">
+    <text class="t-sm dim">{{status}}</text>
+    <view class="row gap-3 mt-2">
+      <button class="btn btn-secondary" bindtap="goPlayers">去球员库</button>
+      <button class="btn btn-primary btn-lg" disabled="{{!canStart}}" bindtap="startMatch">开始比赛</button>
+    </view>
+  </view>
+
+  <nav-bar active="lineup" />
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "binhe-basketball-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "滨河篮球公园小程序（在线球员资料库）",
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "dev"
+  }
+}
